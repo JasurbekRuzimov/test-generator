@@ -17,7 +17,7 @@
           <li class="flex gap-3"><i class="ti ti-circle-check-filled text-xl text-ok"></i> To'liq ekran: <span th:text="${maxViolations}">3</span> marta chiqsa, test avtomatik yakunlanadi</li>
           <li class="flex gap-3"><i class="ti ti-circle-check-filled text-xl text-ok"></i> Jonli reyting, savollar tahlili va Excel'ga eksport</li>
         </ul>
-        <a th:href="@{/pricing}" class="btn btn-primary btn-lg mt-8"><i class="ti ti-crown"></i> Pro tarifga o'tish</a>
+        <a th:href="@{/pricing}" class="btn btn-primary btn-lg mt-8"><i class="ti ti-crown"></i> Pro tarifga o'tish · <span th:text="${pricing.proPrice}">49 000</span> so'm/oy</a>
       </div>
       <div class="grid place-items-center rounded-2xl bg-linear-to-br from-brand to-brand-2 p-8 text-on-brand">
         <div class="text-center">

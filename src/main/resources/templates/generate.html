@@ -11,8 +11,17 @@
     <a th:href="@{/tests/import}" class="btn btn-primary mt-6" data-tour="generate"><i class="ti ti-file-import"></i> Test import qilish</a>
   </div>
 
+  <div th:if="${!#lists.isEmpty(tests) and !planInfo.pro}" class="mb-5 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-sm"
+       th:classappend="${planInfo.limitReached} ? 'border-danger/30 bg-danger-soft text-danger' : 'border-line bg-surface'">
+    <span th:if="${!planInfo.limitReached}"><i class="ti ti-gift text-brand"></i>
+      Free tarif: bu oy yana <b th:text="${planInfo.remaining}">12</b> ta generatsiya qilishingiz mumkin (<span th:text="|${planInfo.used}/${planInfo.limit}|">3/15</span>).</span>
+    <span th:if="${planInfo.limitReached}"><i class="ti ti-alert-circle"></i>
+      Bu oylik <b th:text="${planInfo.limit}">15</b> ta bepul generatsiya tugadi. Pro tarifda cheklov yo'q.</span>
+    <a th:href="@{/pricing}" class="btn btn-sm"><i class="ti ti-crown"></i> Pro'ga o'tish</a>
+  </div>
+
   <form th:unless="${#lists.isEmpty(tests)}" class="card max-w-3xl p-6" th:action="@{/generate}" method="post"
-        th:with="showHints=${onboarding.tourDone and onboarding.show('generate-hints')}"
+        th:with="showHints=${onboarding.tourDone and onboarding.show('generate-hints') and !planInfo.limitReached}"
         th:attr="x-data=${showHints} ? 'hints(\'generate-hints\', 2)' : null">
     <div class="grid gap-5 sm:grid-cols-2">
       <label class="sm:col-span-2">
@@ -79,7 +88,7 @@
       </details>
     </div>
 
-    <button class="btn btn-primary btn-lg mt-6" type="submit" data-tour="generate"><i class="ti ti-sparkles"></i> Variantlarni yaratish</button>
+    <button class="btn btn-primary btn-lg mt-6" type="submit" data-tour="generate" th:disabled="${planInfo.limitReached}"><i class="ti ti-sparkles"></i> Variantlarni yaratish</button>
   </form>
 
 </section>

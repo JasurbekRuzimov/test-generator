@@ -28,6 +28,11 @@ app:
     password: ${APP_ADMIN_PASSWORD:admin123}
   storage:
     generated-dir: generated
+  plans:
+    # Free tarifda bir oyda nechta generatsiya mumkin
+    free-generations-per-month: ${APP_FREE_GENERATIONS_PER_MONTH:15}
+    # Pro narxi (so'm/oy)
+    pro-price-uzs: ${APP_PRO_PRICE_UZS:49000}
   exam:
     # Bitta imtihonda ko'pi bilan nechta talaba
     max-participants: ${APP_EXAM_MAX_PARTICIPANTS:300}

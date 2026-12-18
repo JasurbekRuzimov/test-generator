@@ -4,9 +4,10 @@
 <body>
 <section>
 
-  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
     <div class="card p-5"><div class="text-sm text-muted">Jami foydalanuvchilar</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.users}">0</div></div>
     <div class="card p-5"><div class="text-sm text-muted">Oxirgi 24 soatda</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.newToday}">0</div></div>
+    <div class="card p-5"><div class="text-sm text-muted">Pro foydalanuvchilar</div><div class="mt-1 text-2xl font-extrabold text-brand" th:text="${stats.pro}">0</div></div>
     <div class="card p-5"><div class="text-sm text-muted">Jami testlar</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.tests}">0</div></div>
     <div class="card p-5"><div class="text-sm text-muted">Jami generatsiyalar</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.generations}">0</div></div>
   </div>
@@ -18,7 +19,7 @@
     </div>
     <div class="overflow-x-auto">
       <table class="table">
-        <thead><tr><th>Ism</th><th>Email / login</th><th>Kirish usuli</th><th>Testlar</th><th>Generatsiya</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead>
+        <thead><tr><th>Ism</th><th>Email / login</th><th>Kirish usuli</th><th>Tarif</th><th>Testlar</th><th>Generatsiya</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead>
         <tbody>
         <tr th:each="u : ${users}" th:attr="data-search=${#strings.toLowerCase(u.fullName + ' ' + u.login)}"
             x-show="!q || $el.dataset.search.includes(q.toLowerCase())">
@@ -31,6 +32,11 @@
             <span th:if="${u.provider == 'GOOGLE'}"><i class="ti ti-brand-google"></i> Google</span>
             <span th:unless="${u.provider == 'GOOGLE'}"><i class="ti ti-mail"></i> Email</span>
           </td>
+          <td>
+            <span th:if="${u.pro}" class="badge bg-linear-to-br from-brand to-brand-2 text-on-brand"><i class="ti ti-crown"></i> PRO</span>
+            <span th:unless="${u.pro}" class="badge bg-surface-2 text-muted">FREE</span>
+            <div th:if="${u.proUntil != null}" class="mt-0.5 text-xs text-muted" th:text="${u.proUntil} + ' gacha'"></div>
+          </td>
           <td th:text="${u.tests}">0</td>
           <td th:text="${u.generations}">0</td>
           <td class="text-muted" th:text="${u.createdAt}">2026-12-18</td>
@@ -40,10 +46,24 @@
           </td>
           <td class="text-right">
             <th:block th:unless="${u.admin}">
-              <form th:if="${u.enabled}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post">
+              <form class="mr-1 inline-flex items-center gap-1.5" th:action="@{/admin/users/{id}/pro(id=${u.id})}" method="post">
+                <select name="months" class="rounded-lg border border-line bg-surface-2 px-2 py-1.5 text-sm" aria-label="Pro muddati">
+                  <option value="1">1 oy</option>
+                  <option value="3">3 oy</option>
+                  <option value="12">12 oy</option>
+                  <option value="0">Muddatsiz</option>
+                </select>
+                <button type="submit" class="btn btn-sm" th:title="${u.pro} ? 'Pro muddatini uzaytirish' : 'Pro berish'">
+                  <i class="ti ti-crown"></i> <span th:text="${u.pro} ? 'Uzaytirish' : 'Pro berish'">Pro berish</span>
+                </button>
+              </form>
+              <form th:if="${u.pro}" class="mr-1 inline-block" th:action="@{/admin/users/{id}/pro/revoke(id=${u.id})}" method="post">
+                <button type="submit" class="btn btn-sm" title="Pro'ni o'chirish"><i class="ti ti-crown-off"></i></button>
+              </form>
+              <form th:if="${u.enabled}" class="inline-block" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post">
                 <button class="btn btn-sm btn-danger" type="submit">Bloklash</button>
               </form>
-              <form th:unless="${u.enabled}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
+              <form th:unless="${u.enabled}" class="inline-block" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
                 <button class="btn btn-sm" type="submit">Faollashtirish</button>
               </form>
             </th:block>

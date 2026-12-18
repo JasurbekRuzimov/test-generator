@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import uz.testgenerator.security.AppUserPrincipal;
 import uz.testgenerator.service.OnboardingService;
+import uz.testgenerator.service.PlanService;
 import uz.testgenerator.service.OnboardingService.OnboardingState;
 
 import java.util.LinkedHashMap;
@@ -20,14 +21,17 @@ public class GlobalModelAdvice {
 
     private final boolean googleEnabled;
     private final OnboardingService onboardingService;
+    private final PlanService planService;
     private final Map<String, String> helpLinks = new LinkedHashMap<>();
 
     public GlobalModelAdvice(ObjectProvider<ClientRegistrationRepository> clientRegistrations,
                              OnboardingService onboardingService,
+                             PlanService planService,
                              @Value("${app.help.video-url:}") String videoUrl,
                              @Value("${app.help.telegram-url:}") String telegramUrl) {
         this.googleEnabled = clientRegistrations.getIfAvailable() != null;
         this.onboardingService = onboardingService;
+        this.planService = planService;
         if (!videoUrl.isBlank()) helpLinks.put("video", videoUrl);
         if (!telegramUrl.isBlank()) helpLinks.put("telegram", telegramUrl);
     }
@@ -58,5 +62,18 @@ public class GlobalModelAdvice {
     @ModelAttribute("helpLinks")
     public Map<String, String> helpLinks() {
         return helpLinks;
+    }
+
+    /** Joriy foydalanuvchi tarifi (sidebar, generatsiya sahifasi). */
+    @ModelAttribute("planInfo")
+    public PlanService.PlanInfo planInfo(Authentication authentication) {
+        AppUserPrincipal me = me(authentication);
+        return me != null ? planService.info(me.getId()) : null;
+    }
+
+    /** Tariflar kartalari uchun: Free limiti va Pro narxi. */
+    @ModelAttribute("pricing")
+    public Map<String, Object> pricing() {
+        return Map.of("freeLimit", planService.freeGenerationsPerMonth(), "proPrice", planService.proPriceText());
     }
 }
