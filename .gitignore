@@ -5,3 +5,8 @@
 /storage
 *.log
 /node_modules
+/generated
+.env
+.env.*
+!.env.example
+/backups

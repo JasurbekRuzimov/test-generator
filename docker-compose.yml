@@ -1,0 +1,91 @@
+# Examaker: ilova + PostgreSQL (+ ixtiyoriy Caddy orqali HTTPS)
+#
+#   cp .env.example .env      # qiymatlarni to'ldiring
+#   docker compose up -d --build
+#
+# HTTPS'ni Caddy bilan avtomatik olish uchun (80/443 portlar bo'sh bo'lsa):
+#   docker compose --profile https up -d --build
+# Batafsil: deploy/DEPLOY.md
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-examaker}
+      POSTGRES_USER: ${POSTGRES_USER:-examaker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env faylida POSTGRES_PASSWORD ni kiriting}
+      TZ: Asia/Tashkent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: examaker:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-examaker}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-examaker}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # Nginx/Caddy ortida: https va domen to'g'ri aniqlansin (Google login redirect uchun muhim)
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?.env faylida APP_ADMIN_PASSWORD ni kiriting}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      APP_STORAGE_DIR: /app/storage
+    volumes:
+      - storage:/app/storage
+    ports:
+      # Standart: faqat serverning o'zidan (nginx/Caddy orqali) ochiladi
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
+
+  # Har kuni BACKUP_TIME da baza nusxasi: ./backups papkasiga va (sozlansa) Telegram kanalga
+  backup:
+    build: ./deploy/backup
+    image: examaker-backup:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Tashkent
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-examaker}
+      PGUSER: ${POSTGRES_USER:-examaker}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_TIME: ${BACKUP_TIME:-03:00}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_TELEGRAM_BOT_TOKEN: ${BACKUP_TELEGRAM_BOT_TOKEN:-}
+      BACKUP_TELEGRAM_CHAT_ID: ${BACKUP_TELEGRAM_CHAT_ID:-}
+    volumes:
+      - ./backups:/backups
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:-examaker.uz}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  storage:
+  caddy_data:
+  caddy_config:

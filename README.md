@@ -33,6 +33,13 @@ Brauzer: http://localhost:8080 (bosh sahifa), http://localhost:8080/register
 Admin akkaunti ishga tushganda avtomatik yaratiladi: **admin / admin123**.
 Prod'da `APP_ADMIN_USERNAME` va `APP_ADMIN_PASSWORD` environment variable'lari bilan almashtiring.
 
+## Docker bilan ishga tushirish (server)
+```bash
+cp .env.example .env   # POSTGRES_PASSWORD va APP_ADMIN_PASSWORD ni to'ldiring
+docker compose up -d --build
+```
+Ilova + PostgreSQL + kunlik backup (Telegram kanalga ham) ko'tariladi, ilova `127.0.0.1:8080` da. HTTPS (nginx yoki Caddy), eski bazani ko'chirish va backup sozlash: [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
 ## Baza migratsiyalari (Flyway)
 Sxema `src/main/resources/db/migration` dagi migratsiyalar bilan boshqariladi.
 Avval `ddl-auto: update` bilan yaratilgan mavjud bazada `V1` o'tkazib yuboriladi (baseline), faqat yangi migratsiyalar qo'llanadi.
