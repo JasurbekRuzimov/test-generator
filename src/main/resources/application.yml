@@ -11,6 +11,11 @@ spring:
       # Sxemani Flyway boshqaradi: src/main/resources/db/migration
       ddl-auto: none
     open-in-view: false
+  servlet:
+    multipart:
+      # AI uchun darslik PDF'lari katta bo'lishi mumkin
+      max-file-size: 30MB
+      max-request-size: 32MB
   flyway:
     # Mavjud (Hibernate yaratgan) bazada V1 o'tkazib yuboriladi, faqat yangi migratsiyalar qo'llanadi
     baseline-on-migrate: true
@@ -35,6 +40,23 @@ app:
     free-generations-per-month: ${APP_FREE_GENERATIONS_PER_MONTH:15}
     # Pro narxi (so'm/oy)
     pro-price-uzs: ${APP_PRO_PRICE_UZS:49000}
+  ai:
+    # AI bilan savol yaratish. Kalit berilmasa, AI sahifasi "hali ulanmagan" deb ko'rsatadi.
+    api-key: ${ANTHROPIC_API_KEY:}
+    # Oddiy so'rovlar (tez va arzon) va "Chuqur rejim" (Pro) modellari
+    model: ${APP_AI_MODEL:claude-haiku-5-5}
+    deep-model: ${APP_AI_DEEP_MODEL:claude-sonnet-5-5}
+    free-requests-per-month: ${APP_AI_FREE_REQUESTS:3}
+    free-max-questions: ${APP_AI_FREE_MAX_QUESTIONS:20}
+    pro-requests-per-month: ${APP_AI_PRO_REQUESTS:100}
+    pro-max-questions: ${APP_AI_PRO_MAX_QUESTIONS:50}
+    pro-deep-per-month: ${APP_AI_PRO_DEEP:10}
+    # PDF'dan bir so'rovda nechta bet, "Matndan" uchun necha belgi
+    max-pdf-pages: ${APP_AI_MAX_PDF_PAGES:30}
+    max-text-chars: ${APP_AI_MAX_TEXT_CHARS:15000}
+    # Bitta qoralamada savollarni bittalab qayta yaratish soni (oylik limitga kirmaydi)
+    max-regenerations-per-draft: 30
+    timeout-seconds: 180
   exam:
     # Bitta imtihonda ko'pi bilan nechta talaba
     max-participants: ${APP_EXAM_MAX_PARTICIPANTS:300}

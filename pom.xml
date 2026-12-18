@@ -20,6 +20,8 @@
 
   <properties>
     <java.version>17</java.version>
+    <!-- Anthropic SDK Jackson 2.18+ ni talab qiladi -->
+    <jackson-bom.version>2.18.13</jackson-bom.version>
     <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
     <node.version>v22.12.0</node.version>
     <skipFrontend>false</skipFrontend>
@@ -89,6 +91,13 @@
       <groupId>org.apache.poi</groupId>
       <artifactId>poi-ooxml</artifactId>
       <version>5.2.5</version>
+    </dependency>
+
+    <!-- AI bilan savol yaratish: rasmiy Anthropic Java SDK -->
+    <dependency>
+      <groupId>com.anthropic</groupId>
+      <artifactId>anthropic-java</artifactId>
+      <version>3.24.0</version>
     </dependency>
 
     <dependency>

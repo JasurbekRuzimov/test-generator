@@ -11,6 +11,7 @@
 - **Anti-cheating:** test to'liq ekranda; to'liq ekrandan chiqish yoki boshqa oynaga o'tish 3 marta bo'lsa (`APP_EXAM_MAX_VIOLATIONS`), test avtomatik yakunlanadi va o'qituvchiga ko'rinadi. Nusxa olish/qo'yish va o'ng tugma bloklanadi
 - **Tariflar:** Free (oyiga 15 ta generatsiya, `APP_FREE_GENERATIONS_PER_MONTH`) va Pro (49 000 so'm/oy, `APP_PRO_PRICE_UZS`). Hozircha Pro'ni admin "Foydalanuvchilar" sahifasidan beradi (1/3/12 oy yoki muddatsiz), har biri to'lovlar tarixiga yoziladi
 - Click/Payme ulash: `uz.testgenerator.payment.PaymentGateway` ni amalga oshiruvchi bean yozing va callback'da `PaymentService.markPaid(...)` ni chaqiring; "Tariflar" sahifasida tugma o'zi paydo bo'ladi
+- **AI bilan savol yaratish** (`/ai`): mavzu, matn yoki darslik (PDF sahifalari, DOCX, rasm; Pro) bo'yicha 4 variantli savollar. O'qituvchi tekshiradi, tahrirlaydi, bittalab qayta yaratadi ("osonroq/qiyinroq/boshqa"), keyin yangi testga yoki mavjud testga saqlaydi. O'xshash savollar haqida ogohlantiradi
 - Admin uchun "Foydalanuvchilar" sahifasi (bloklash / faollashtirish)
 - Yorug' va qorong'i rejim
 
@@ -73,3 +74,25 @@ Namuna fayl: `samples/example.txt` (ilovada: `/files/namuna-shablon.txt`).
 ## Fayllar qayerga saqlanadi?
 - PDF'lar: `./storage/gen-<id>/variant-<n>.pdf`
 - H2 DB: `./data/testgen*`
+
+## AI bilan savol yaratish (Claude)
+Rasmiy Anthropic Java SDK ishlatiladi. Oddiy so'rovlar **Claude Haiku 5.5**, "Chuqur rejim" (Pro) **Claude Sonnet 5.5** orqali.
+
+1. [Claude Console](https://platform.claude.com/) da API kalit oling va balansni to'ldiring (boshida 5–10 $ yetarli). Konsolda oylik xarajat chegarasini ham qo'yish mumkin.
+2. Serverda environment variable qo'ying va ilovani qayta ishga tushiring:
+   ```bash
+   export ANTHROPIC_API_KEY=sk-ant-...
+   ```
+Kalit berilmasa, `/ai` sahifasi "AI hali ulanmagan" deb ko'rsatadi, qolgan hamma narsa ishlayveradi.
+
+Limitlar (environment variable bilan o'zgartiriladi):
+
+| Sozlama | Standart | Env |
+|---|---|---|
+| Free: oyiga AI so'rov / bir so'rovda savol | 3 / 20 | `APP_AI_FREE_REQUESTS`, `APP_AI_FREE_MAX_QUESTIONS` |
+| Pro: oyiga AI so'rov / bir so'rovda savol | 100 / 50 | `APP_AI_PRO_REQUESTS`, `APP_AI_PRO_MAX_QUESTIONS` |
+| Pro: chuqur rejim oyiga | 10 | `APP_AI_PRO_DEEP` |
+| PDF'dan bir so'rovda bet / "Matndan" belgi | 30 / 15 000 | `APP_AI_MAX_PDF_PAGES`, `APP_AI_MAX_TEXT_CHARS` |
+| Modellar | `claude-haiku-5-5`, `claude-sonnet-5-5` | `APP_AI_MODEL`, `APP_AI_DEEP_MODEL` |
+
+"Yana 5 ta qo'shish" ham oylik limitdan 1 ta so'rov oladi. Bitta savolni qayta yaratish limitga kirmaydi (bitta qoralamada 30 martagacha). Har bir AI chaqiruvi tokenlari bilan `ai_requests` jadvaliga yoziladi.
