@@ -50,7 +50,8 @@ Bu o'zgaruvchilar berilmasa, Google tugmasi ko'rinmaydi va qolgan hamma narsa is
 ## UI ustida ishlash
 - Sahifalar: `src/main/resources/templates` (Thymeleaf), interaktivlik uchun Alpine.js
 - Stillar: `src/main/frontend/app.css` (Tailwind CSS v4). Ranglar CSS o'zgaruvchilarida, qorong'i rejim `.dark` klassi bilan
-- Dev rejimida CSS'ni avtomatik qayta yig'ish uchun: `npm install && npm run watch:css`
+- Yig'ilgan CSS `src/main/resources/static/css/app.css` repo'da saqlanadi, shuning uchun IntelliJ'dan to'g'ridan-to'g'ri ishga tushirish mumkin
+- Shablonlarda yangi Tailwind klass ishlatsangiz, CSS'ni qayta yig'ing: `npm install && npm run build:css` (yoki `npm run watch:css`) va o'zgargan `app.css` ni commit qiling. `mvn package` ham uni avtomatik yangilaydi
 - Frontend build'ni o'tkazib yuborish: `mvn ... -DskipFrontend`
 
 ## Test import shabloni
