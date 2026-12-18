@@ -26,7 +26,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/", "/login", "/register", "/privacy", "/terms", "/error",
+                    "/", "/login", "/register", "/privacy", "/terms", "/error", "/join", "/play/**",
                     "/css/**", "/js/**", "/img/**", "/files/**", "/favicon.ico"
                 ).permitAll()
                 .requestMatchers("/h2-console/**").hasRole("ADMIN")

@@ -52,6 +52,10 @@ public class UserEntity {
     @Column(name = "dismissed_hints", nullable = false, length = 500)
     private String dismissedHints = "";
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Plan plan = Plan.FREE;
+
     /** Kamida bitta PDF yuklab olingan ("Boshlash ro'yxati" uchun). */
     @Column(name = "pdf_downloaded", nullable = false)
     private boolean pdfDownloaded = false;
@@ -85,6 +89,8 @@ public class UserEntity {
     public void setOnboardingTourDone(boolean onboardingTourDone) { this.onboardingTourDone = onboardingTourDone; }
     public String getDismissedHints() { return dismissedHints; }
     public void setDismissedHints(String dismissedHints) { this.dismissedHints = dismissedHints; }
+    public Plan getPlan() { return plan; }
+    public void setPlan(Plan plan) { this.plan = plan; }
     public boolean isPdfDownloaded() { return pdfDownloaded; }
     public void setPdfDownloaded(boolean pdfDownloaded) { this.pdfDownloaded = pdfDownloaded; }
 }

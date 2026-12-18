@@ -22,6 +22,7 @@
     </nav>
     <div class="flex items-center gap-2.5">
       <button th:replace="~{fragments :: themeToggle}"></button>
+      <a th:href="@{/join}" class="btn hidden lg:inline-flex"><i class="ti ti-keyboard"></i> Imtihonga kirish</a>
       <th:block th:if="${me == null}">
         <a th:href="@{/login}" class="btn hidden sm:inline-flex">Kirish</a>
         <a th:href="@{/register}" class="btn btn-primary">Bepul boshlash</a>

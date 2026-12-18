@@ -30,10 +30,10 @@
          th:classappend="${currentPath == '/generate' or #strings.startsWith(currentPath, '/generations')} ? 'active'">
         <i class="ti ti-file-type-pdf"></i> Generatsiya
       </a>
-      <span class="nav-link cursor-default opacity-60" title="Pro tarifda, tez kunda">
+      <a th:href="@{/exams}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/exams')} ? 'active'">
         <i class="ti ti-device-laptop"></i> Onlayn imtihon
         <span class="chip ml-auto px-2 py-0.5 text-[10px]">PRO</span>
-      </span>
+      </a>
 
       <th:block th:if="${me != null and me.admin}">
         <div class="px-3.5 pt-6 pb-2 text-xs font-semibold uppercase tracking-wider text-muted">Admin</div>

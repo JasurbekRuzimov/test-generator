@@ -28,6 +28,11 @@ app:
     password: ${APP_ADMIN_PASSWORD:admin123}
   storage:
     generated-dir: generated
+  exam:
+    # Bitta imtihonda ko'pi bilan nechta talaba
+    max-participants: ${APP_EXAM_MAX_PARTICIPANTS:300}
+    # To'liq ekrandan chiqish / oynani almashtirish shuncha marta bo'lsa, talabaning testi yakunlanadi
+    max-violations: ${APP_EXAM_MAX_VIOLATIONS:3}
   help:
     # "?" yordam menyusidagi havolalar. Bo'sh qoldirilsa, menyuda ko'rinmaydi.
     video-url: ${APP_HELP_VIDEO_URL:}
