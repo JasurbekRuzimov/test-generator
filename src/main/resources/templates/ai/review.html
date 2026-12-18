@@ -1,0 +1,185 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
+<body>
+<section>
+  <script th:inline="javascript">
+    window.aiDraft = {
+      base: /*[[@{/ai/drafts/{id}(id=${draft.id})}]]*/ '',
+      questions: /*[[${questions}]]*/ [],
+      remaining: /*[[${aiQuota.remaining}]]*/ 0
+    };
+  </script>
+
+  <div x-data="aiReview(window.aiDraft)">
+
+    <div class="card mb-5 flex max-w-4xl flex-wrap items-center justify-between gap-4 p-5">
+      <div class="flex min-w-0 items-center gap-4">
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-brand to-brand-2 text-2xl text-on-brand"><i class="ti ti-sparkles"></i></span>
+        <div class="min-w-0">
+          <div class="truncate font-extrabold" th:text="${draft.title}">Biologiya · Fotosintez</div>
+          <div class="text-sm text-muted">
+            <span x-text="items.length">10</span> ta savol ·
+            <span th:text="${draft.difficulty.label}">Aralash</span> qiyinlik ·
+            <span th:text="${draft.language.label}">O'zbekcha</span><th:block th:if="${draft.grade}"> · <span th:text="${draft.grade}">7-sinf</span></th:block><th:block th:if="${draft.deep}"> · <i class="ti ti-brain"></i> Chuqur rejim</th:block>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" class="btn btn-sm" @click="more()" :disabled="moreBusy || remaining <= 0"
+                :title="remaining <= 0 ? 'Bu oylik AI so\'rovlar tugadi' : 'Oylik limitdan 1 ta so\'rov ishlatiladi'">
+          <i class="ti" :class="moreBusy ? 'ti-loader-2 animate-spin' : 'ti-plus'"></i> Yana 5 ta qo'shish</button>
+        <a th:href="@{/ai}" class="btn btn-sm"><i class="ti ti-arrow-left"></i> Yangi so'rov</a>
+      </div>
+    </div>
+
+    <div x-show="error" x-cloak class="alert alert-error mb-5 flex max-w-4xl items-center gap-2" role="alert">
+      <i class="ti ti-alert-circle text-lg"></i><span x-text="error"></span>
+      <button type="button" class="ml-auto" @click="error = ''"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div class="max-w-4xl space-y-4">
+      <template x-for="(q, i) in items" :key="q.uid">
+        <div class="card relative p-5 transition" :class="[q.include ? '' : 'opacity-55', q.editing ? 'border-2 border-brand' : '']">
+
+          <!-- Ko'rish rejimi -->
+          <div x-show="!q.editing" class="flex items-start gap-3">
+            <button type="button" class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md transition"
+                    :class="q.include ? 'bg-brand text-on-brand' : 'border-2 border-line'" @click="q.include = !q.include"
+                    :title="q.include ? 'Saqlanmasin' : 'Saqlansin'"><i class="ti ti-check text-sm" x-show="q.include"></i></button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start gap-3">
+                <b class="flex-1 leading-snug"><span x-text="(i + 1) + '. '"></span><span x-text="q.text"></span></b>
+                <span class="badge shrink-0" :class="levelClass(q.difficulty)" x-text="level(q.difficulty)"></span>
+              </div>
+              <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                <template x-for="(o, j) in q.options" :key="j">
+                  <div class="flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm"
+                       :class="j === q.correct ? 'border-ok/40 bg-ok/10 font-semibold' : 'border-line bg-surface-2'">
+                    <span class="grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold"
+                          :class="j === q.correct ? 'bg-ok text-white' : 'bg-surface text-muted'" x-text="letter(j)"></span>
+                    <span class="min-w-0 flex-1" x-text="o"></span>
+                    <i class="ti ti-check text-lg text-ok" x-show="j === q.correct"></i>
+                  </div>
+                </template>
+              </div>
+              <div x-show="q.similarTo" class="mt-3 flex items-center gap-2 rounded-xl bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-600">
+                <i class="ti ti-alert-triangle text-base"></i><span>«<span x-text="q.similarTo"></span>» testingizda shunga o'xshash savol bor</span>
+              </div>
+            </div>
+            <div class="relative flex shrink-0 flex-col gap-1 text-lg text-muted" @click.outside="q.menu = false">
+              <button type="button" class="grid size-8 place-items-center rounded-lg hover:bg-surface-2 hover:text-ink" title="Tahrirlash" @click="edit(q)"><i class="ti ti-pencil"></i></button>
+              <button type="button" class="grid size-8 place-items-center rounded-lg hover:bg-surface-2 hover:text-ink" title="Qayta yaratish" @click="q.menu = !q.menu" :disabled="q.busy">
+                <i class="ti" :class="q.busy ? 'ti-loader-2 animate-spin' : 'ti-refresh'"></i></button>
+              <button type="button" class="grid size-8 place-items-center rounded-lg hover:bg-surface-2 hover:text-danger" title="O'chirish" @click="remove(i)"><i class="ti ti-trash"></i></button>
+              <div x-show="q.menu" x-cloak x-transition class="card absolute top-9 right-9 z-20 w-48 p-1.5 text-sm text-ink">
+                <button type="button" class="nav-link w-full py-2 text-sm" @click="regenerate(q, 'other')"><i class="ti ti-refresh"></i> Boshqa savol</button>
+                <button type="button" class="nav-link w-full py-2 text-sm" @click="regenerate(q, 'easier')"><i class="ti ti-arrow-down"></i> Osonroq qil</button>
+                <button type="button" class="nav-link w-full py-2 text-sm" @click="regenerate(q, 'harder')"><i class="ti ti-arrow-up"></i> Qiyinroq qil</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tahrirlash rejimi -->
+          <template x-if="q.editing">
+            <div>
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <span class="chip"><i class="ti ti-pencil"></i> <span x-text="(i + 1) + '-savol tahrirlanmoqda'"></span></span>
+                <label class="flex items-center gap-2 text-sm"><span class="text-muted">Qiyinlik:</span>
+                  <select class="rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-semibold" x-model="q.draft.difficulty">
+                    <option value="easy">Oson</option><option value="medium">O'rta</option><option value="hard">Qiyin</option>
+                  </select></label>
+              </div>
+              <label class="block"><span class="label">Savol matni</span>
+                <textarea class="input h-20 resize-y" x-model="q.draft.text"></textarea></label>
+              <span class="label mt-4">Javob variantlari <span class="font-normal text-muted">· to'g'ri javobni tanlash uchun harfni bosing</span></span>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <template x-for="(o, j) in q.draft.options" :key="j">
+                  <div class="flex items-center gap-3">
+                    <button type="button" class="grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold transition"
+                            :class="q.draft.correct === j ? 'bg-ok text-white' : 'border-2 border-line text-muted hover:border-ok'"
+                            @click="q.draft.correct = j" x-text="letter(j)"></button>
+                    <input class="input py-2.5" :class="q.draft.correct === j ? 'border-ok' : ''" x-model="q.draft.options[j]">
+                  </div>
+                </template>
+              </div>
+              <div class="mt-5 flex justify-end gap-2">
+                <button type="button" class="btn btn-sm" @click="q.editing = false">Bekor qilish</button>
+                <button type="button" class="btn btn-primary btn-sm" @click="applyEdit(q)"><i class="ti ti-check"></i> Saqlash</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <div x-show="items.length === 0" x-cloak class="card px-6 py-12 text-center text-muted">
+        Hamma savollar o'chirildi. <a th:href="@{/ai}" class="font-semibold text-brand">Yangi so'rov yuboring</a>.
+      </div>
+    </div>
+
+    <!-- Saqlash paneli -->
+    <div class="sticky bottom-4 z-10 mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/95 px-5 py-4 shadow-soft backdrop-blur">
+      <span class="text-sm"><b x-text="selected.length + ' ta'">9 ta</b> savol tanlandi <span class="hidden text-muted sm:inline">· belgisini olib tashlasangiz, saqlanmaydi</span></span>
+      <div class="flex gap-2.5">
+        <a th:href="@{/ai}" class="btn">Bekor qilish</a>
+        <button type="button" class="btn btn-primary" :disabled="selected.length === 0" @click="saveOpen = true"><i class="ti ti-device-floppy"></i> Testga saqlash</button>
+      </div>
+    </div>
+
+    <!-- Saqlash oynasi -->
+    <div x-show="saveOpen" x-cloak class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px]" @click="saveOpen = false"></div>
+    <form x-show="saveOpen" x-cloak x-transition class="tour-modal max-h-[calc(100vh-2rem)] overflow-y-auto p-7" method="post"
+          th:action="@{/ai/drafts/{id}/save(id=${draft.id})}" @keydown.escape.window="saveOpen = false">
+      <input type="hidden" name="payload" :value="payload()">
+      <input type="hidden" name="mode" :value="mode">
+      <input type="hidden" name="next" :value="next">
+      <div class="flex items-center gap-3"><span class="icon-box"><i class="ti ti-device-floppy"></i></span>
+        <div><div class="text-xl font-extrabold"><span x-text="selected.length">9</span> ta savolni saqlash</div>
+          <div class="text-sm text-muted">Saqlangan savollar oddiy testdek ishlaydi</div></div></div>
+
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" class="rounded-2xl border-2 p-4 text-left transition" @click="mode = 'new'"
+                :class="mode === 'new' ? 'border-brand bg-brand-soft' : 'border-line bg-surface-2'">
+          <i class="ti" :class="mode === 'new' ? 'ti-circle-dot text-brand' : 'ti-circle text-muted'"></i> <b>Yangi test</b>
+          <div class="mt-1 text-xs text-muted">Alohida test sifatida</div></button>
+        <button type="button" class="rounded-2xl border-2 p-4 text-left transition disabled:opacity-50" @click="mode = 'append'"
+                th:disabled="${#lists.isEmpty(tests)}"
+                :class="mode === 'append' ? 'border-brand bg-brand-soft' : 'border-line bg-surface-2'">
+          <i class="ti" :class="mode === 'append' ? 'ti-circle-dot text-brand' : 'ti-circle text-muted'"></i> <b>Mavjud testga qo'shish</b>
+          <div class="mt-1 text-xs text-muted">Testlarim ro'yxatidan</div></button>
+      </div>
+
+      <label class="mt-5 block" x-show="mode === 'new'"><span class="label">Test nomi</span>
+        <input class="input" name="title" maxlength="200" th:value="${defaultTitle}" :required="mode === 'new'" :disabled="mode !== 'new'"></label>
+      <label class="mt-5 block" x-show="mode === 'append'" x-cloak><span class="label">Qaysi testga</span>
+        <select class="input" name="testId" :disabled="mode !== 'append'">
+          <option th:each="t : ${tests}" th:value="${t.id}" th:text="${t.title} + ' (' + ${t.questionCount} + ' ta savol)'">Biologiya</option>
+        </select></label>
+
+      <span class="label mt-5">Saqlagandan keyin</span>
+      <div class="space-y-2 text-sm">
+        <button type="button" class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition" @click="next = 'pdf'"
+                :class="next === 'pdf' ? 'border-brand bg-brand-soft font-semibold' : 'border-line'">
+          <i class="ti ti-file-type-pdf text-lg" :class="next === 'pdf' ? 'text-brand' : 'text-muted'"></i> PDF variantlar yaratish
+          <i class="ti ti-check ml-auto text-brand" x-show="next === 'pdf'"></i></button>
+        <button type="button" class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition" @click="next = 'exam'"
+                :class="next === 'exam' ? 'border-brand bg-brand-soft font-semibold' : 'border-line'">
+          <i class="ti ti-device-laptop text-lg" :class="next === 'exam' ? 'text-brand' : 'text-muted'"></i> Onlayn imtihon ochish
+          <span th:unless="${planInfo.pro}" class="chip ml-1 px-2 py-0.5 text-[10px]">PRO</span>
+          <i class="ti ti-check ml-auto text-brand" x-show="next === 'exam'"></i></button>
+        <button type="button" class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition" @click="next = 'tests'"
+                :class="next === 'tests' ? 'border-brand bg-brand-soft font-semibold' : 'border-line'">
+          <i class="ti ti-list-details text-lg" :class="next === 'tests' ? 'text-brand' : 'text-muted'"></i> Faqat saqlash
+          <i class="ti ti-check ml-auto text-brand" x-show="next === 'tests'"></i></button>
+      </div>
+
+      <div class="mt-7 flex justify-end gap-2.5">
+        <button type="button" class="btn" @click="saveOpen = false">Ortga</button>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-check"></i> Saqlash va davom etish</button>
+      </div>
+    </form>
+  </div>
+
+</section>
+</body>
+</html>

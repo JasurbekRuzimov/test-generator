@@ -8,8 +8,10 @@
     <div class="mt-3"><span class="text-5xl font-extrabold tracking-tight">0</span> <span class="text-muted">so'm</span></div>
     <ul class="mt-6 mb-8 flex-1 space-y-3">
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> <span>Oyiga <b th:text="${pricing.freeLimit}">15</b> ta generatsiya</span></li>
+      <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> <span><b>AI:</b> oyiga <span th:text="${pricing.aiFree}">3</span> ta so'rov, <span th:text="${pricing.aiFreeQuestions}">20</span> tagacha savol</span></li>
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Word, Excel va TXT import</li>
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Aralashtirilgan variantlar, PDF va javoblar kaliti</li>
+      <li class="flex gap-2.5 text-muted"><i class="ti ti-x text-xl"></i> Darslik/PDF'dan AI savollar</li>
       <li class="flex gap-2.5 text-muted"><i class="ti ti-x text-xl"></i> Onlayn imtihon</li>
     </ul>
     <a th:if="${cta}" th:href="@{${me == null} ? '/register' : '/dashboard'}" class="btn w-full">Bepul boshlash</a>
@@ -22,6 +24,8 @@
     <div class="mt-3"><span class="text-5xl font-extrabold tracking-tight" th:text="${pricing.proPrice}">49 000</span> <span class="text-muted">so'm / oy</span></div>
     <ul class="mt-6 mb-8 flex-1 space-y-3">
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> <b>Cheksiz</b> generatsiya</li>
+      <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> <span><b>AI:</b> oyiga <span th:text="${pricing.aiPro}">100</span> ta so'rov, <span th:text="${pricing.aiProQuestions}">50</span> tagacha savol</span></li>
+      <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> <span>Darslik, PDF va rasmdan savol yaratish, chuqur rejim (oyiga <span th:text="${pricing.aiDeep}">10</span> ta)</span></li>
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Onlayn imtihon: 6 xonali kod, 300 tagacha talaba</li>
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Anti-cheating: to'liq ekran, avtomatik yakunlash</li>
       <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Jonli reyting, savollar tahlili, Excel eksport</li>

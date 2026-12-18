@@ -46,7 +46,10 @@ public class ExamController {
     }
 
     @GetMapping
-    public String list(@AuthenticationPrincipal AppUserPrincipal me, Model model) {
+    public String list(@AuthenticationPrincipal AppUserPrincipal me,
+                       @RequestParam(value = "testId", required = false) Long selectedTestId,
+                       Model model) {
+        model.addAttribute("selectedTestId", selectedTestId);
         model.addAttribute("pageTitle", "Onlayn imtihon");
         model.addAttribute("pageSubtitle", "Talabalar kod va ism bilan qo'shiladi, natijalar jonli chiqadi");
         boolean pro = planService.isPro(me.getId());

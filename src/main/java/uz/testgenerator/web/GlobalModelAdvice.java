@@ -1,5 +1,7 @@
 package uz.testgenerator.web;
 
+import uz.testgenerator.ai.AiService;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,16 +24,19 @@ public class GlobalModelAdvice {
     private final boolean googleEnabled;
     private final OnboardingService onboardingService;
     private final PlanService planService;
+    private final AiService aiService;
     private final Map<String, String> helpLinks = new LinkedHashMap<>();
 
     public GlobalModelAdvice(ObjectProvider<ClientRegistrationRepository> clientRegistrations,
                              OnboardingService onboardingService,
                              PlanService planService,
+                             AiService aiService,
                              @Value("${app.help.video-url:}") String videoUrl,
                              @Value("${app.help.telegram-url:}") String telegramUrl) {
         this.googleEnabled = clientRegistrations.getIfAvailable() != null;
         this.onboardingService = onboardingService;
         this.planService = planService;
+        this.aiService = aiService;
         if (!videoUrl.isBlank()) helpLinks.put("video", videoUrl);
         if (!telegramUrl.isBlank()) helpLinks.put("telegram", telegramUrl);
     }
@@ -71,9 +76,20 @@ public class GlobalModelAdvice {
         return me != null ? planService.info(me.getId()) : null;
     }
 
+    /** AI so'rovlar limiti (sidebar va AI sahifalari). */
+    @ModelAttribute("aiQuota")
+    public AiService.AiQuota aiQuota(Authentication authentication) {
+        AppUserPrincipal me = me(authentication);
+        return me != null ? aiService.quota(me.getId()) : null;
+    }
+
     /** Tariflar kartalari uchun: Free limiti va Pro narxi. */
     @ModelAttribute("pricing")
     public Map<String, Object> pricing() {
-        return Map.of("freeLimit", planService.freeGenerationsPerMonth(), "proPrice", planService.proPriceText());
+        var ai = aiService.properties();
+        return Map.of("freeLimit", planService.freeGenerationsPerMonth(), "proPrice", planService.proPriceText(),
+            "aiFree", ai.freeRequestsPerMonth(), "aiFreeQuestions", ai.freeMaxQuestions(),
+            "aiPro", ai.proRequestsPerMonth(), "aiProQuestions", ai.proMaxQuestions(),
+            "aiDeep", ai.proDeepPerMonth(), "aiPdfPages", ai.maxPdfPages());
     }
 }

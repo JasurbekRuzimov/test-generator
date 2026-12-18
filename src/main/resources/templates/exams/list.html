@@ -45,6 +45,7 @@
           <span class="label">Test</span>
           <select class="input" name="testId" x-ref="test" required @change="total = +$event.target.selectedOptions[0].dataset.count">
             <option th:each="t : ${tests}" th:value="${t.id}" th:attr="data-count=${t.questionCount}"
+                    th:selected="${selectedTestId != null and selectedTestId == t.id}"
                     th:text="${t.title} + ' (' + ${t.questionCount} + ' ta savol)'">Java</option>
           </select>
         </label>

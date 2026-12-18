@@ -1,0 +1,207 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
+<body>
+<section>
+
+  <!-- API kaliti sozlanmagan -->
+  <div th:if="${!aiQuota.configured}" class="card ai-glow mb-6 flex max-w-3xl items-start gap-4 p-6">
+    <span class="icon-box"><i class="ti ti-plug-connected-x"></i></span>
+    <div>
+      <h2 class="text-lg font-extrabold">AI hali ulanmagan</h2>
+      <p class="mt-1 text-muted">Bu imkoniyat tez orada ishga tushadi. Hozircha testlarni Word, Excel yoki TXT fayldan import qilishingiz mumkin.</p>
+      <p th:if="${me.admin}" class="mt-3 text-sm">Administrator uchun: serverda <code class="rounded bg-surface-2 px-1.5 py-0.5">ANTHROPIC_API_KEY</code> environment variable'ini sozlang va ilovani qayta ishga tushiring.</p>
+      <a th:href="@{/tests/import}" class="btn btn-sm mt-4"><i class="ti ti-file-import"></i> Import qilish</a>
+    </div>
+  </div>
+
+  <div th:if="${errorMessage}" class="alert alert-error mb-6 flex max-w-5xl items-center gap-2" role="alert">
+    <i class="ti ti-alert-circle text-lg"></i><span th:text="${errorMessage}">Xato</span>
+  </div>
+
+  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+       th:attr="x-data=|{ source: '${form.source}', deep: ${form.deep == true and aiQuota.deepAllowed}, loading: false, step: 0, chars: 0 }|">
+
+    <form class="card relative p-6" th:action="@{/ai/generate}" method="post" enctype="multipart/form-data"
+          @submit="loading = true; step = 0; setInterval(() => step = Math.min(step + 1, 2), deep ? 9000 : 4000)">
+      <input type="hidden" name="source" :value="source">
+      <input type="hidden" name="deep" :value="deep">
+
+      <div class="grid grid-cols-3 gap-2 rounded-2xl bg-surface-2 p-1.5" role="tablist">
+        <button type="button" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition"
+                :class="source === 'TOPIC' ? 'bg-surface text-brand shadow-soft' : 'text-muted hover:text-ink'" @click="source = 'TOPIC'">
+          <i class="ti ti-bulb text-lg"></i><span>Mavzu<span class="hidden sm:inline"> bo'yicha</span></span></button>
+        <button type="button" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition"
+                :class="source === 'TEXT' ? 'bg-surface text-brand shadow-soft' : 'text-muted hover:text-ink'" @click="source = 'TEXT'">
+          <i class="ti ti-align-left text-lg"></i>Matndan</button>
+        <button type="button" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition"
+                :class="source === 'FILE' ? 'bg-surface text-brand shadow-soft' : 'text-muted hover:text-ink'" @click="source = 'FILE'">
+          <i class="ti ti-file-type-pdf text-lg"></i><span><span class="hidden sm:inline">PDF / </span>darslik</span>
+          <span th:unless="${aiQuota.pro}" class="chip px-2 py-0.5 text-[10px]">PRO</span></button>
+      </div>
+
+      <!-- Free: darslikdan yaratish Pro'da -->
+      <div th:unless="${aiQuota.fileAllowed}" x-show="source === 'FILE'" x-cloak class="ai-glow mt-6 rounded-3xl border border-brand/30 p-8 text-center">
+        <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-linear-to-br from-brand to-brand-2 text-3xl text-on-brand"><i class="ti ti-lock-open"></i></span>
+        <h2 class="mt-5 text-2xl font-extrabold">Darslikdan savol yaratish Pro'da</h2>
+        <p class="mx-auto mt-2 max-w-md text-muted">PDF, Word yoki rasmni yuklang, sahifalarni tanlang: AI shu bo'lim bo'yicha savollar tuzib beradi.</p>
+        <ul class="mx-auto mt-6 grid max-w-lg gap-2.5 text-left text-sm sm:grid-cols-2">
+          <li class="flex gap-2"><i class="ti ti-check text-lg text-ok"></i> Oyiga <b th:text="${aiProps.proRequestsPerMonth}">100</b> ta AI so'rov</li>
+          <li class="flex gap-2"><i class="ti ti-check text-lg text-ok"></i> Bir so'rovda <b th:text="${aiProps.proMaxQuestions}">50</b> tagacha savol</li>
+          <li class="flex gap-2"><i class="ti ti-check text-lg text-ok"></i> PDF, DOCX va rasmdan</li>
+          <li class="flex gap-2"><i class="ti ti-check text-lg text-ok"></i> Chuqur rejim (oyiga <span th:text="${aiProps.proDeepPerMonth}">10</span> ta)</li>
+          <li class="flex gap-2"><i class="ti ti-check text-lg text-ok"></i> Cheksiz PDF generatsiya</li>
+          <li class="flex gap-2"><i class="ti ti-check text-lg text-ok"></i> Onlayn imtihon va anti-cheat</li>
+        </ul>
+        <a th:href="@{/pricing}" class="btn btn-primary btn-lg mt-7"><i class="ti ti-crown"></i> <span th:text="|Pro'ga o'tish · ${pricing.proPrice} so'm/oy|">Pro'ga o'tish</span></a>
+      </div>
+
+      <div class="mt-6 grid gap-5 sm:grid-cols-2" th:attr="x-show=${aiQuota.fileAllowed} ? null : 'source !== \'FILE\''">
+        <label class="sm:col-span-2"><span class="label">Fan <span class="font-normal text-muted">(ixtiyoriy)</span></span>
+          <input class="input" name="subject" maxlength="120" placeholder="Masalan: Biologiya" th:value="${form.subject}"></label>
+
+        <label class="sm:col-span-2" x-show="source === 'TOPIC'">
+          <span class="label">Mavzu</span>
+          <textarea class="input h-24 resize-none" name="topic" maxlength="1000" :disabled="source !== 'TOPIC'"
+                    placeholder="Masalan: Fotosintez: yorug'lik va qorong'ilik bosqichlari, xlorofillning roli"
+                    th:text="${form.source == 'TOPIC'} ? ${form.topic} : ''"></textarea>
+          <span class="hint">Qanchalik aniq yozsangiz, savollar shunchalik mos chiqadi.</span>
+        </label>
+
+        <label class="sm:col-span-2" x-show="source === 'TEXT'" x-cloak>
+          <span class="label">Matn</span>
+          <textarea class="input h-56 resize-y text-sm leading-relaxed" name="text" th:attr="maxlength=${aiProps.maxTextChars}"
+                    :disabled="source !== 'TEXT'" @input="chars = $event.target.value.length" x-init="chars = $el.value.length"
+                    placeholder="Darslikdan, maqoladan yoki konspektingizdan nusxa olib qo'ying" th:text="${form.text}"></textarea>
+          <span class="hint">Savollar faqat shu matn asosida tuziladi.
+            <b class="text-ink"><span x-text="chars.toLocaleString('ru-RU')">0</span> / <span th:text="${#numbers.formatInteger(aiProps.maxTextChars, 1, 'WHITESPACE')}">15 000</span></b></span>
+        </label>
+
+        <th:block th:if="${aiQuota.fileAllowed}">
+          <div class="sm:col-span-2" x-show="source === 'FILE'" x-cloak x-data="{ name: '' }">
+            <span class="label">Fayl</span>
+            <label class="flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed border-brand/40 bg-brand-soft/50 p-4 transition hover:border-brand">
+              <span class="grid size-12 place-items-center rounded-xl bg-danger-soft text-2xl text-danger"><i class="ti ti-file-upload"></i></span>
+              <span class="min-w-0 flex-1">
+                <b class="block truncate" x-text="name || 'Faylni tanlang'">Faylni tanlang</b>
+                <span class="text-sm text-muted">PDF, DOCX yoki rasm (JPG, PNG). 30 MB gacha.</span>
+              </span>
+              <span class="btn btn-sm"><i class="ti ti-folder-open"></i> Tanlash</span>
+              <input type="file" name="file" class="sr-only" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp"
+                     :disabled="source !== 'FILE'" @change="name = $event.target.files[0]?.name || ''">
+            </label>
+          </div>
+          <label x-show="source === 'FILE'" x-cloak><span class="label">Sahifalar</span>
+            <input class="input" name="pages" placeholder="Masalan: 42-58" th:value="${form.pages}" :disabled="source !== 'FILE'">
+            <span class="hint" th:text="|PDF uchun. Bir so'rovda ${aiProps.maxPdfPages} betgacha.|">Bir so'rovda 30 betgacha</span></label>
+          <label x-show="source === 'FILE'" x-cloak><span class="label">Bob / mavzu <span class="font-normal text-muted">(ixtiyoriy)</span></span>
+            <input class="input" name="topic" maxlength="300" placeholder="Masalan: Qon aylanish tizimi" :disabled="source !== 'FILE'"
+                   th:value="${form.source == 'FILE'} ? ${form.topic} : ''"></label>
+        </th:block>
+
+        <label><span class="label">Savollar soni</span>
+          <input type="number" class="input" name="count" min="1" th:attr="max=${aiQuota.maxQuestions}" th:value="${form.count}" required>
+          <span class="hint" th:text="${aiQuota.pro} ? |${aiQuota.maxQuestions} tagacha| : |Free: ${aiQuota.maxQuestions} tagacha|">20 tagacha</span></label>
+        <label><span class="label">Sinf / daraja <span class="font-normal text-muted">(ixtiyoriy)</span></span>
+          <input class="input" name="grade" maxlength="100" placeholder="Masalan: 7-sinf" th:value="${form.grade}"></label>
+
+        <div class="sm:col-span-2" th:attr="x-data=|{ v: '${form.difficulty}' }|">
+          <span class="label">Qiyinlik</span>
+          <input type="hidden" name="difficulty" :value="v">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" th:each="d : ${difficulties}" th:text="${d.label}" th:data-v="${d.name()}"
+                    @click="v = $el.dataset.v" :class="v === $el.dataset.v ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface-2 text-muted'"
+                    class="rounded-xl border px-3.5 py-2 text-sm font-semibold transition">Oson</button>
+          </div>
+        </div>
+
+        <div class="sm:col-span-2" th:attr="x-data=|{ v: '${form.language}' }|">
+          <span class="label">Savollar tili</span>
+          <input type="hidden" name="language" :value="v">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" th:each="l : ${languages}" th:text="${l.label}" th:data-v="${l.name()}"
+                    @click="v = $el.dataset.v" :class="v === $el.dataset.v ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface-2 text-muted'"
+                    class="rounded-xl border px-3.5 py-2 text-sm font-semibold transition">O'zbekcha</button>
+          </div>
+        </div>
+
+        <button type="button" class="sm:col-span-2 flex items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-left transition"
+                :class="deep ? 'border-brand bg-brand-soft' : 'border-line bg-surface-2'"
+                th:data-allowed="${aiQuota.deepAllowed}" @click="if ($el.dataset.allowed === 'true') deep = !deep"
+                th:classappend="${aiQuota.deepAllowed} ? '' : 'cursor-not-allowed opacity-70'">
+          <span class="flex items-start gap-3"><span class="icon-box size-10 text-lg"><i class="ti ti-brain"></i></span>
+            <span><b class="block">Chuqur rejim <span th:unless="${aiQuota.pro}" class="chip ml-1 px-2 py-0.5 text-[10px]">PRO</span></b>
+              <span class="block text-sm text-muted">Murakkab mavzular, formulalar va katta darsliklar uchun aqlliroq model. Sekinroq.
+                <th:block th:if="${aiQuota.pro}" th:text="|Bu oy: ${aiQuota.deepUsed} / ${aiQuota.deepLimit}|"></th:block>
+                <th:block th:unless="${aiQuota.pro}" th:text="|Pro'da oyiga ${aiProps.proDeepPerMonth} ta.|"></th:block></span></span>
+          </span>
+          <span class="relative inline-block h-7 w-12 shrink-0 rounded-full transition" :class="deep ? 'bg-brand' : 'bg-line'">
+            <span class="absolute top-1 size-5 rounded-full bg-white shadow transition-all" :class="deep ? 'left-6' : 'left-1'"></span></span>
+        </button>
+      </div>
+
+      <div class="mt-7 flex flex-wrap items-center gap-4" th:attr="x-show=${aiQuota.fileAllowed} ? null : 'source !== \'FILE\''">
+        <button class="btn btn-primary btn-lg" type="submit" :disabled="loading"
+                th:disabled="${!aiQuota.configured or aiQuota.limitReached}"><i class="ti ti-sparkles"></i> Savollarni yaratish</button>
+        <span class="text-sm text-muted" x-show="!deep"><i class="ti ti-clock"></i> Odatda 10–30 soniya</span>
+        <span class="text-sm text-muted" x-show="deep" x-cloak><i class="ti ti-brain"></i> Chuqur rejim: 30–90 soniya</span>
+      </div>
+
+      <!-- Kutish holati -->
+      <div x-show="loading" x-cloak class="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-surface/90 p-6 backdrop-blur-sm">
+        <div class="w-full max-w-md text-center">
+          <span class="float-soft mx-auto grid size-16 place-items-center rounded-2xl bg-linear-to-br from-brand to-brand-2 text-3xl text-on-brand"><i class="ti ti-sparkles"></i></span>
+          <div class="mt-5 text-xl font-extrabold">AI savollarni tayyorlamoqda…</div>
+          <ul class="mx-auto mt-5 w-fit space-y-3 text-left text-sm">
+            <li class="flex items-center gap-3" :class="step >= 0 ? 'font-semibold' : 'text-muted'">
+              <span class="grid size-7 place-items-center rounded-full" :class="step > 0 ? 'bg-ok text-white' : 'bg-brand-soft text-brand'"><i class="ti text-sm" :class="step > 0 ? 'ti-check' : 'ti-loader-2 animate-spin'"></i></span>
+              Manba tahlil qilinmoqda</li>
+            <li class="flex items-center gap-3" :class="step >= 1 ? 'font-semibold' : 'text-muted'">
+              <span class="grid size-7 place-items-center rounded-full" :class="step > 1 ? 'bg-ok text-white' : step === 1 ? 'bg-brand-soft text-brand' : 'border-2 border-line'"><i class="ti text-sm" :class="step > 1 ? 'ti-check' : step === 1 ? 'ti-loader-2 animate-spin' : ''"></i></span>
+              Savollar va javoblar tuzilmoqda</li>
+            <li class="flex items-center gap-3" :class="step >= 2 ? 'font-semibold' : 'text-muted'">
+              <span class="grid size-7 place-items-center rounded-full" :class="step === 2 ? 'bg-brand-soft text-brand' : 'border-2 border-line'"><i class="ti text-sm" :class="step === 2 ? 'ti-loader-2 animate-spin' : ''"></i></span>
+              Takrorlar tekshirilmoqda</li>
+          </ul>
+          <p class="mt-5 text-xs text-muted">Sahifani yopmang. Tayyor bo'lgach, savollar ochiladi.</p>
+        </div>
+      </div>
+    </form>
+
+    <div class="space-y-5">
+      <div class="card ai-glow p-6">
+        <div class="flex items-center gap-3"><span class="icon-box"><i class="ti ti-wand"></i></span><b class="text-lg">Qanday ishlaydi?</b></div>
+        <ol class="mt-5 space-y-4 text-sm">
+          <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand">1</span><span><b>Mavzu, matn yoki darslik</b> bering</span></li>
+          <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand">2</span><span>AI 4 ta javob varianti bilan savollar tuzadi, <b>to'g'ri javob belgilangan</b> bo'ladi</span></li>
+          <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand">3</span><span>Siz <b>ko'rib chiqasiz va tahrirlaysiz</b>, keraksizini olib tashlaysiz</span></li>
+          <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand">4</span><span>Test sifatida saqlanadi: undan <b>PDF variantlar</b> yoki <b>onlayn imtihon</b></span></li>
+        </ol>
+      </div>
+      <div class="card p-6" th:classappend="${aiQuota.limitReached} ? 'border-danger/30' : ''">
+        <div class="flex justify-between text-sm"><span class="text-muted">Bu oy AI so'rovlar</span>
+          <b th:classappend="${aiQuota.limitReached} ? 'text-danger' : ''" th:text="|${aiQuota.used} / ${aiQuota.limit}|">1 / 3</b></div>
+        <div class="tour-bar mt-2"><span th:style="|width:${aiQuota.usedPercent}%|"></span></div>
+        <p class="mt-3 text-xs text-muted" th:if="${aiQuota.pro}" th:text="|Pro: oyiga ${aiQuota.limit} ta so'rov, har birida ${aiQuota.maxQuestions} tagacha savol. Har oyning 1-sanasida yangilanadi.|"></p>
+        <p class="mt-3 text-xs text-muted" th:unless="${aiQuota.pro}"
+           th:text="|Free: oyiga ${aiQuota.limit} ta so'rov, har birida ${aiQuota.maxQuestions} tagacha savol. Pro'da oyiga ${aiProps.proRequestsPerMonth} ta.|"></p>
+        <a th:if="${aiQuota.limitReached and !aiQuota.pro}" th:href="@{/pricing}" class="btn btn-primary btn-sm mt-4 w-full"><i class="ti ti-crown"></i> Pro'ga o'tish</a>
+      </div>
+      <div th:unless="${#lists.isEmpty(recentDrafts)}" class="card p-6">
+        <b>Oxirgi AI so'rovlar</b>
+        <ul class="mt-3 space-y-2 text-sm">
+          <li th:each="d : ${recentDrafts}" class="flex items-center gap-2">
+            <i class="ti" th:classappend="${d.saved} ? 'ti-circle-check text-ok' : 'ti-pencil text-brand'"></i>
+            <a th:if="${!d.saved}" th:href="@{/ai/drafts/{id}(id=${d.id})}" class="min-w-0 flex-1 truncate font-semibold hover:text-brand" th:text="${d.title}">Fotosintez</a>
+            <span th:if="${d.saved}" class="min-w-0 flex-1 truncate text-muted" th:text="${d.title}">Fotosintez</span>
+            <span class="shrink-0 text-xs text-muted" th:text="${d.createdAt}">18.12</span>
+          </li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-line bg-surface-2 p-4 text-xs text-muted"><i class="ti ti-info-circle"></i> AI xato qilishi mumkin. Saqlashdan oldin savollar va javoblarni tekshirib chiqing.</div>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

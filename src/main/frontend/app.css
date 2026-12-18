@@ -285,3 +285,11 @@
 @media (prefers-reduced-motion: reduce) {
   .tour-spot, .tour-pop, .tour-spot::after, .hint-bubble, .hint-beacon, .float-soft { animation: none; transition: none; }
 }
+
+/* AI bilan savol yaratish (templates/ai) */
+@layer components {
+  .ai-glow {
+    background-image: radial-gradient(60% 80% at 100% 0%, rgb(168 85 247 / 0.14), transparent 70%),
+                      radial-gradient(50% 70% at 0% 100%, rgb(79 70 229 / 0.10), transparent 70%);
+  }
+}
