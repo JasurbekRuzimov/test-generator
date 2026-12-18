@@ -1,111 +1,103 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:fragment="layout(content, pageTitle, pageSubtitle)">
-
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content, pageTitle, pageSubtitle)">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-  <title th:text="${pageTitle} ?: 'Test Generator'">Test Generator</title>
-
-
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <title th:text="${pageTitle} + ' · Examaker'">Examaker</title>
+  <th:block th:replace="~{fragments :: assets}"/>
 </head>
 
-<body>
-<div class="page" th:fragment="layout(content)" >
-  <!-- Sidebar -->
-  <aside class="navbar navbar-vertical navbar-expand-lg">
-    <div class="container-fluid">
-      <h1 class="navbar-brand navbar-brand-autodark">
-        <a th:href="@{/dashboard}" >
-          <i class="ti ti-file-text me-1"></i> Test Generator
-        </a>
-      </h1>
+<body class="min-h-screen" x-data="{ menu: false }">
+<div class="flex min-h-screen">
 
-      <div class="collapse navbar-collapse show">
-        <ul class="navbar-nav pt-lg-3">
-          <li class="nav-item">
-            <a class="nav-link" th:href="@{/dashboard}">
-              <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-home"></i></span>
-              <span class="nav-link-title">Dashboard</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" th:href="@{/tests}">
-              <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-list-details"></i></span>
-              <span class="nav-link-title">Tests</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" th:href="@{/tests/import}">
-              <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-upload"></i></span>
-              <span class="nav-link-title">Import Test</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" th:href="@{/generate}">
-              <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-file-type-pdf"></i></span>
-              <span class="nav-link-title">Generate PDF</span>
-            </a>
-          </li>
-          <li class="nav-item mt-3">
-            <form th:action="@{/logout}" method="post" class="px-3">
-              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-              <button class="btn btn-outline-danger w-100" type="submit">
-                <i class="ti ti-logout me-1"></i> Logout
-              </button>
-            </form>
-          </li>
-        </ul>
-      </div>
+  <!-- Mobil menyu fon qatlami -->
+  <div x-show="menu" x-cloak @click="menu = false" class="fixed inset-0 z-30 bg-black/40 lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-line bg-surface px-4 py-6 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+         :class="menu && 'translate-x-0'">
+    <div class="px-2"><a th:replace="~{fragments :: logo}"></a></div>
+
+    <nav class="mt-8 flex-1 space-y-1">
+      <a th:href="@{/dashboard}" class="nav-link" th:classappend="${currentPath == '/dashboard'} ? 'active'">
+        <i class="ti ti-layout-dashboard"></i> Bosh sahifa
+      </a>
+      <a th:href="@{/tests}" class="nav-link" th:classappend="${currentPath == '/tests'} ? 'active'">
+        <i class="ti ti-list-details"></i> Testlarim
+      </a>
+      <a th:href="@{/tests/import}" class="nav-link" th:classappend="${currentPath == '/tests/import'} ? 'active'">
+        <i class="ti ti-file-import"></i> Import
+      </a>
+      <a th:href="@{/generate}" class="nav-link"
+         th:classappend="${currentPath == '/generate' or #strings.startsWith(currentPath, '/generations')} ? 'active'">
+        <i class="ti ti-file-type-pdf"></i> Generatsiya
+      </a>
+      <span class="nav-link cursor-default opacity-60" title="Pro tarifda, tez kunda">
+        <i class="ti ti-device-laptop"></i> Onlayn imtihon
+        <span class="chip ml-auto px-2 py-0.5 text-[10px]">PRO</span>
+      </span>
+
+      <th:block th:if="${me != null and me.admin}">
+        <div class="px-3.5 pt-6 pb-2 text-xs font-semibold uppercase tracking-wider text-muted">Admin</div>
+        <a th:href="@{/admin/users}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/users')} ? 'active'">
+          <i class="ti ti-users"></i> Foydalanuvchilar
+        </a>
+      </th:block>
+    </nav>
+
+    <div class="rounded-2xl border border-line bg-surface-2 p-4">
+      <div class="flex items-center gap-2 font-bold"><i class="ti ti-gift text-brand"></i> Free tarif</div>
+      <p class="mt-1 text-xs text-muted">Pro tez kunda: onlayn imtihon, reyting va anti-cheating.</p>
     </div>
   </aside>
 
-  <div class="page-wrapper">
-    <div class="page-header d-print-none">
-      <div class="container-xl">
-        <div class="row g-2 align-items-center">
-          <div class="col">
-            <h2 class="page-title" th:text="${pageTitle} ?: 'Dashboard'">Dashboard</h2>
-            <div class="text-secondary" th:text="${pageSubtitle} ?: ''"></div>
-          </div>
-          <div class="col-auto ms-auto d-print-none">
-            <div class="btn-list">
-              <a th:href="@{/tests/import}" class="btn btn-outline-primary">
-                <i class="ti ti-upload me-1"></i> Import
-              </a>
-              <a th:href="@{/generate}" class="btn btn-primary">
-                <i class="ti ti-file-type-pdf me-1"></i> Generate
-              </a>
-            </div>
-          </div>
+  <!-- Asosiy qism -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex items-center gap-3 px-5 pt-5 lg:px-10 lg:pt-7">
+      <button type="button" class="grid size-10 place-items-center rounded-xl border border-line bg-surface text-xl lg:hidden"
+              @click="menu = true" aria-label="Menyu">
+        <i class="ti ti-menu-2"></i>
+      </button>
+      <div class="flex-1"></div>
+      <button th:replace="~{fragments :: themeToggle}"></button>
+
+      <div class="relative" x-data="{ open: false }" th:if="${me != null}">
+        <button type="button" class="flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-surface"
+                @click="open = !open" @click.outside="open = false">
+          <span class="grid size-10 place-items-center rounded-full bg-linear-to-br from-brand to-brand-2 text-sm font-bold text-on-brand"
+                th:text="${me.initials}">AV</span>
+          <span class="hidden text-left sm:block">
+            <span class="block text-sm font-bold" th:text="${me.fullName}">Ali Valiyev</span>
+            <span class="block text-xs text-muted" th:text="${me.email != null ? me.email : me.username}">ali@example.com</span>
+          </span>
+          <i class="ti ti-chevron-down text-muted"></i>
+        </button>
+        <div x-show="open" x-cloak x-transition
+             class="card absolute right-0 z-20 mt-2 w-56 overflow-hidden p-1.5">
+          <form th:action="@{/logout}" method="post">
+            <button type="submit" class="nav-link w-full text-danger hover:text-danger">
+              <i class="ti ti-logout"></i> Chiqish
+            </button>
+          </form>
         </div>
       </div>
-    </div>
+    </header>
 
-    <div class="page-body">
-      <div class="container-xl">
-
-        <div th:if="${toastSuccess}" class="alert alert-success" role="alert" th:text="${toastSuccess}"></div>
-        <div th:if="${toastError}" class="alert alert-danger" role="alert" th:text="${toastError}"></div>
-
-        <div th:replace="${content}"></div>
-
-
-      </div>
-    </div>
-
-    <footer class="footer footer-transparent d-print-none">
-      <div class="container-xl">
-        <div class="text-center text-secondary">
-          © <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span> Test Generator
+    <main class="flex-1 px-5 pb-12 lg:px-10">
+      <div class="mt-8 mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-extrabold" th:text="${pageTitle}">Sahifa</h1>
+          <p class="mt-1 text-muted" th:if="${pageSubtitle}" th:text="${pageSubtitle}"></p>
+        </div>
+        <div class="flex gap-2.5">
+          <a th:href="@{/tests/import}" class="btn"><i class="ti ti-file-import"></i> Import</a>
+          <a th:href="@{/generate}" class="btn btn-primary"><i class="ti ti-sparkles"></i> Yangi generatsiya</a>
         </div>
       </div>
-    </footer>
+
+      <th:block th:replace="~{fragments :: toasts}"/>
+
+      <div th:replace="${content}"></div>
+    </main>
   </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
 </body>
 </html>

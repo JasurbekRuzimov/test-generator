@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Kirish · Examaker</title>
+  <meta name="robots" content="noindex"/>
+  <th:block th:replace="~{fragments :: assets}"/>
+</head>
+<body>
+<div class="grid min-h-screen lg:grid-cols-2">
+  <div th:replace="~{auth/_panel :: panel}"></div>
+
+  <div class="relative flex items-center justify-center px-6 py-12">
+    <div class="absolute top-6 right-6"><button th:replace="~{fragments :: themeToggle}"></button></div>
+    <div class="w-full max-w-md">
+      <div class="mb-8 lg:hidden"><a th:replace="~{fragments :: logo}"></a></div>
+      <h1 class="text-3xl font-extrabold">Xush kelibsiz!</h1>
+      <p class="mt-2 mb-7 text-muted">Davom etish uchun tizimga kiring</p>
+
+      <div th:if="${param.error}" class="alert alert-error mb-5">Email yoki parol noto'g'ri.</div>
+      <div th:if="${param.blocked}" class="alert alert-error mb-5">Akkauntingiz bloklangan. Administrator bilan bog'laning.</div>
+      <div th:if="${param.google_error}" class="alert alert-error mb-5">Google orqali kirib bo'lmadi. Qayta urinib ko'ring.</div>
+      <div th:if="${param.logout}" class="alert alert-success mb-5">Siz tizimdan chiqdingiz.</div>
+
+      <th:block th:replace="~{auth/_panel :: social(label='Google orqali kirish')}"/>
+
+      <form th:action="@{/login}" method="post" x-data="{ show: false }">
+        <label class="mb-4 block">
+          <span class="label">Email yoki login</span>
+          <input name="username" type="text" class="input" placeholder="ali@example.com" autocomplete="username" required autofocus>
+        </label>
+        <label class="mb-6 block">
+          <span class="label">Parol</span>
+          <span class="relative block">
+            <input name="password" :type="show ? 'text' : 'password'" type="password" class="input pr-12" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="absolute inset-y-0 right-0 px-4 text-muted" @click="show = !show" aria-label="Parolni ko'rsatish">
+              <i class="ti" :class="show ? 'ti-eye-off' : 'ti-eye'"></i>
+            </button>
+          </span>
+        </label>
+        <button type="submit" class="btn btn-primary w-full py-3.5">Kirish</button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-muted">
+        Akkauntingiz yo'qmi? <a th:href="@{/register}" class="font-bold text-brand">Ro'yxatdan o'tish</a>
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

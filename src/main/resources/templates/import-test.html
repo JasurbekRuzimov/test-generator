@@ -1,60 +1,51 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
 <body>
+<section>
 
-<div th:replace="~{layout :: layout(content=~{::section}, pageTitle='Import Test', pageSubtitle='TXT/DOCX fayl yuklash')}">
-  <section>
+  <div class="grid gap-6 lg:grid-cols-5">
+    <div class="lg:col-span-3">
+      <form class="card p-6" th:action="@{/tests/import}" method="post" enctype="multipart/form-data"
+            x-data="{ fileName: '' }">
+        <div th:if="${errorMessage}" class="alert alert-error mb-5" th:text="${errorMessage}"></div>
 
-    <div class="row row-cards">
-      <!-- Upload card -->
-      <div class="col-lg-7">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Import Test (TXT/DOCX)</h3>
-          </div>
-          <div class="card-body">
-            <form th:action="@{/tests/import}" method="post" enctype="multipart/form-data">
+        <label class="mb-5 block">
+          <span class="label">Test nomi</span>
+          <input type="text" class="input" name="title" th:value="${title}" placeholder="Masalan: Java Core, 1-kurs" required>
+        </label>
 
-              <div class="mb-3">
-                <label class="form-label">Fayl tanlang</label>
-                <input type="file" class="form-control" name="file" accept=".txt,.docx" required>
-                <div class="form-hint">Tavsiya: TXT (UTF-8). DOCX ham ishlaydi.</div>
-              </div>
+        <span class="label">Fayl</span>
+        <label class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-surface-2 px-6 py-10 text-center transition hover:border-brand">
+          <span class="icon-box size-14 text-2xl"><i class="ti ti-cloud-upload"></i></span>
+          <span class="mt-3 font-semibold" x-text="fileName || 'Faylni tanlang yoki shu yerga tashlang'">Faylni tanlang</span>
+          <span class="hint">TXT (UTF-8) yoki Word (DOCX)</span>
+          <input type="file" class="sr-only" name="file" accept=".txt,.docx" required
+                 @change="fileName = $event.target.files[0]?.name || ''">
+        </label>
 
-              <div class="mb-3">
-                <label class="form-label">Test nomi</label>
-                <input type="text" class="form-control" name="title" placeholder="Masalan: Java Basics" required>
-              </div>
-
-              <div class="btn-list">
-                <button class="btn btn-primary" type="submit">
-                  <i class="ti ti-upload me-1"></i> Import & Save
-                </button>
-                <a class="btn btn-outline-secondary" th:href="@{/tests}">
-                  <i class="ti ti-list-details me-1"></i> Tests ro‘yxati
-                </a>
-              </div>
-
-              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            </form>
-          </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button class="btn btn-primary" type="submit"><i class="ti ti-upload"></i> Import qilish</button>
+          <a class="btn" th:href="@{/tests}"><i class="ti ti-list-details"></i> Testlarim</a>
         </div>
+      </form>
 
-        <!-- Note -->
-        <div class="alert alert-info mt-3">
-          <b>Eslatma:</b> `---` savollarni ajratadi. `ANS: A/B/C/D`.
-        </div>
+      <div th:if="${preview != null and !#lists.isEmpty(preview.errors())}" class="card mt-6 p-6">
+        <h3 class="font-bold text-danger">Topilgan xatolar</h3>
+        <ul class="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li th:each="e : ${preview.errors()}" th:text="${e}">3-savol: ANS topilmadi</li>
+        </ul>
+        <p class="mt-3 text-sm text-muted" th:text="'To\'g\'ri o\'qilgan savollar: ' + ${#lists.size(preview.questions())}"></p>
       </div>
+    </div>
 
-      <!-- Template card -->
-      <div class="col-lg-5">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">TXT format shablon</h3>
-          </div>
-          <div class="card-body">
-            <pre class="mb-0">
-Q: Savol matni?
+    <div class="space-y-6 lg:col-span-2">
+      <div class="card p-6">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold">Fayl formati</h3>
+          <a th:href="@{/files/namuna-shablon.txt}" download class="btn btn-sm"><i class="ti ti-download"></i> Namuna fayl</a>
+        </div>
+        <pre class="mt-4 overflow-x-auto rounded-xl bg-surface-2 p-4 text-sm leading-relaxed">Q: Savol matni?
 A) Variant A
 B) Variant B
 C) Variant C
@@ -62,29 +53,17 @@ D) Variant D
 ANS: B
 ---
 Q: Keyingi savol?
-A) ...
-B) ...
-C) ...
-D) ...
-ANS: A
----
-            </pre>
-          </div>
-        </div>
-
-        <div class="card mt-3">
-          <div class="card-header">
-            <h3 class="card-title">Misol fayl</h3>
-          </div>
-          <div class="card-body text-secondary">
-            Loyihada <code>samples/example.txt</code> bo‘lsa — shuni olib sinab ko‘ring.
-          </div>
-        </div>
+...</pre>
+        <ul class="mt-4 space-y-1.5 text-sm text-muted">
+          <li><b class="text-ink">Q:</b> savol matni</li>
+          <li><b class="text-ink">A) B) C) D)</b> javob variantlari</li>
+          <li><b class="text-ink">ANS:</b> to'g'ri javob harfi</li>
+          <li><b class="text-ink">---</b> savollarni ajratadi</li>
+        </ul>
       </div>
     </div>
+  </div>
 
-  </section>
-</div>
-
+</section>
 </body>
 </html>

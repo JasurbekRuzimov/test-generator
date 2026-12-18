@@ -42,15 +42,16 @@ public class GenerationService {
     }
 
     @Transactional
-    public GenerationEntity generate(Long testId,
+    public GenerationEntity generate(Long ownerId,
+                                     Long testId,
                                      int questionCount,
                                      int variantCount,
                                      boolean shuffleQuestions,
                                      boolean shuffleOptions,
                                      Long seed) throws IOException {
 
-        TestEntity test = testRepository.findById(testId)
-            .orElseThrow(() -> new IllegalArgumentException("Test topilmadi: " + testId));
+        TestEntity test = testRepository.findByIdAndOwnerId(testId, ownerId)
+            .orElseThrow(() -> new NotFoundException("Test topilmadi: " + testId));
 
         int available = test.getQuestions().size();
         if (available == 0) throw new IllegalArgumentException("Testda savollar yo'q.");
@@ -94,16 +95,21 @@ public class GenerationService {
         return gen;
     }
 
-    public List<GeneratedVariantEntity> getVariants(Long generationId) {
+    public List<GeneratedVariantEntity> getVariants(Long generationId, Long ownerId) {
+        getGeneration(generationId, ownerId);
         return variantRepository.findByGenerationIdOrderByVariantNoAsc(generationId);
     }
 
-    public GenerationEntity getGeneration(Long id) {
+    /** Generatsiyani qaytaradi, faqat u shu foydalanuvchiga tegishli bo'lsa. */
+    public GenerationEntity getGeneration(Long id, Long ownerId) {
         return generationRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Generation topilmadi: " + id));
+            .filter(g -> g.getTest().getOwner() != null && g.getTest().getOwner().getId().equals(ownerId))
+            .orElseThrow(() -> new NotFoundException("Generatsiya topilmadi: " + id));
     }
+
     @Transactional(readOnly = true)
-    public byte[] loadVariantPdf(Long genId, int variantNo) {
+    public byte[] loadVariantPdf(Long genId, int variantNo, Long ownerId) {
+        getGeneration(genId, ownerId);
         GeneratedVariantEntity v = variantRepository
             .findByGenerationIdAndVariantNo(genId, variantNo)
             .orElseThrow(() -> new ResponseStatusException(
@@ -139,7 +145,8 @@ public class GenerationService {
     }
 
 
-    public Path getVariantFile(Long generationId, Long variantId) {
+    public Path getVariantFile(Long generationId, Long variantId, Long ownerId) {
+        getGeneration(generationId, ownerId);
         GeneratedVariantEntity v = variantRepository.findById(variantId)
             .orElseThrow(() -> new IllegalArgumentException("Variant topilmadi: " + variantId));
         if (!v.getGeneration().getId().equals(generationId)) {

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Login va ro'yxatdan o'tish sahifalarining chap paneli -->
+<div th:fragment="panel" class="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-brand to-brand-2 p-14 text-on-brand lg:flex">
+  <a th:href="@{/}" class="flex items-center gap-2.5 text-lg font-extrabold">
+    <span class="grid size-9 place-items-center rounded-xl bg-white/20 text-lg"><i class="ti ti-file-certificate"></i></span>
+    Examaker
+  </a>
+  <div>
+    <h2 class="max-w-lg text-4xl font-extrabold leading-tight">Testlar tayyorlashga ketadigan soatlarni tejang</h2>
+    <ul class="mt-8 space-y-4 text-lg">
+      <li class="flex items-center gap-3"><i class="ti ti-circle-check text-2xl"></i> TXT va Word fayldan import</li>
+      <li class="flex items-center gap-3"><i class="ti ti-circle-check text-2xl"></i> Aralashtirilgan variantlar va javoblar kaliti</li>
+      <li class="flex items-center gap-3"><i class="ti ti-circle-check text-2xl"></i> Chop etishga tayyor PDF</li>
+    </ul>
+  </div>
+  <div class="rounded-2xl bg-white/15 p-5 text-sm">
+    <div class="font-bold">Tez kunda: Pro tarif</div>
+    <div class="mt-1 opacity-85">Onlayn imtihon, jonli reyting va anti-cheating.</div>
+  </div>
+</div>
+
+<!-- Ijtimoiy tarmoqlar orqali kirish -->
+<th:block th:fragment="social(label)">
+  <a th:if="${googleEnabled}" th:href="@{/oauth2/authorization/google}" class="btn w-full py-3">
+    <svg th:replace="~{fragments :: googleIcon}"></svg> <span th:text="${label}">Google orqali kirish</span>
+  </a>
+  <span class="btn mt-2.5 w-full cursor-not-allowed py-3 opacity-55" title="Tez kunda">
+    <i class="ti ti-brand-telegram text-xl text-[#229ED9]"></i> Telegram orqali
+    <span class="badge bg-surface-2 text-muted">tez kunda</span>
+  </span>
+  <div class="my-6 flex items-center gap-3 text-xs text-muted">
+    <span class="h-px flex-1 bg-line"></span>yoki email bilan<span class="h-px flex-1 bg-line"></span>
+  </div>
+</th:block>
+</body>
+</html>

@@ -8,9 +8,20 @@ spring:
     password: Jasurbek_2105
   jpa:
     hibernate:
-      ddl-auto: update
+      # Sxemani Flyway boshqaradi: src/main/resources/db/migration
+      ddl-auto: none
     open-in-view: false
+  flyway:
+    # Mavjud (Hibernate yaratgan) bazada V1 o'tkazib yuboriladi, faqat yangi migratsiyalar qo'llanadi
+    baseline-on-migrate: true
+    baseline-version: 1
+  # Google orqali kirishni yoqish uchun environment variable'lar (README'ga qarang):
+  #   SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID
+  #   SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET
 
 app:
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:admin123}
   storage:
     generated-dir: generated

@@ -1,96 +1,69 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
 <body>
+<section>
 
-<div th:replace="~{layout :: layout(content=~{::section}, pageTitle='Dashboard', pageSubtitle='Test Generator admin panel')}">
-  <section>
+  <div th:if="${param.welcome}" class="alert alert-success mb-6 flex items-center gap-2">
+    <i class="ti ti-confetti text-lg"></i> Xush kelibsiz! Akkauntingiz yaratildi.
+  </div>
 
-
-  <div class="row row-deck row-cards">
-      <div class="col-sm-6 col-lg-3">
-        <div class="card card-sm">
-          <div class="card-body">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class="bg-primary text-white avatar"><i class="ti ti-list-details"></i></span>
-              </div>
-              <div class="col">
-                <div class="font-weight-medium" th:text="${stats.tests} + ' tests'">0 tests</div>
-                <div class="text-secondary">Import qilingan testlar</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-sm-6 col-lg-3">
-        <div class="card card-sm">
-          <div class="card-body">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class="bg-green text-white avatar"><i class="ti ti-file-type-pdf"></i></span>
-              </div>
-              <div class="col">
-                <div class="font-weight-medium" th:text="${stats.generations} + ' generations'">0 generations</div>
-                <div class="text-secondary">PDF generatsiyalar</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Oxirgi generatsiyalar</h3>
-          </div>
-
-          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-              <thead>
-              <tr>
-                <th>ID</th>
-                <th>Test</th>
-                <th>Variant</th>
-                <th>Status</th>
-                <th>Time</th>
-                <th class="w-1"></th>
-              </tr>
-              </thead>
-
-              <tbody>
-              <tr th:each="g : ${recentGenerations}">
-                <td th:text="${g.id}">1</td>
-                <td th:text="${g.testTitle}">Java Basics</td>
-                <td th:text="${g.variants}">10</td>
-                <td>
-                  <span class="badge" th:text="${g.status}"
-                        th:classappend="${g.status=='DONE'} ? ' bg-green text-white' : ' bg-yellow text-white'">DONE</span>
-                </td>
-                <td th:text="${g.createdAt}">2026-01-27</td>
-                <td>
-                  <a class="btn btn-sm btn-outline-primary"
-                     th:href="@{/generations/{id}(id=${g.id})}">
-                    Ko‘rish
-                  </a>
-                </td>
-              </tr>
-
-              <tr th:if="${#lists.isEmpty(recentGenerations)}">
-                <td colspan="6" class="text-secondary">Hali generatsiya yo‘q.</td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-
-        </div>
-      </div>
-
+  <div class="grid gap-5 sm:grid-cols-3">
+    <div class="card flex items-center gap-4 p-5">
+      <span class="icon-box"><i class="ti ti-list-details"></i></span>
+      <div><div class="text-sm text-muted">Testlar</div><div class="text-2xl font-extrabold" th:text="${stats.tests}">0</div></div>
     </div>
+    <div class="card flex items-center gap-4 p-5">
+      <span class="icon-box"><i class="ti ti-files"></i></span>
+      <div><div class="text-sm text-muted">Generatsiyalar</div><div class="text-2xl font-extrabold" th:text="${stats.generations}">0</div></div>
+    </div>
+    <div class="card flex items-center gap-4 p-5">
+      <span class="icon-box"><i class="ti ti-file-type-pdf"></i></span>
+      <div><div class="text-sm text-muted">PDF variantlar</div><div class="text-2xl font-extrabold" th:text="${stats.variants}">0</div></div>
+    </div>
+  </div>
 
-  </section>
+  <!-- Yangi foydalanuvchi uchun: hali test yo'q -->
+  <div th:if="${stats.tests == 0}" class="card mt-6 px-6 py-12 text-center">
+    <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-brand-soft text-3xl text-brand"><i class="ti ti-rocket"></i></span>
+    <h2 class="mt-5 text-xl font-bold">Birinchi testingizni yarating</h2>
+    <p class="mx-auto mt-2 max-w-lg text-muted">Savollarni shablon bo'yicha faylga yozing, import qiling, so'ng variantlar sonini tanlab PDF'larni yuklab oling. Testlaringizni faqat siz ko'rasiz.</p>
+    <div class="mx-auto mt-8 grid max-w-2xl gap-4 text-left sm:grid-cols-3">
+      <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">1-qadam</div><div class="mt-1 text-sm">Namuna faylni yuklab oling</div></div>
+      <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">2-qadam</div><div class="mt-1 text-sm">Savollaringizni yozib, import qiling</div></div>
+      <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">3-qadam</div><div class="mt-1 text-sm">Variantlar yarating va PDF oling</div></div>
+    </div>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a th:href="@{/tests/import}" class="btn btn-primary"><i class="ti ti-file-import"></i> Test import qilish</a>
+      <a th:href="@{/files/namuna-shablon.txt}" download class="btn"><i class="ti ti-download"></i> Namuna fayl</a>
+    </div>
+  </div>
 
-</div>
+  <div th:unless="${stats.tests == 0}" class="card mt-6 overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-5">
+      <h3 class="text-lg font-bold">Oxirgi generatsiyalar</h3>
+      <a th:href="@{/tests}" class="text-sm font-semibold text-brand">Testlarim <i class="ti ti-arrow-right"></i></a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>ID</th><th>Test</th><th>Variantlar</th><th>Holat</th><th>Vaqt</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="g : ${recentGenerations}">
+          <td class="text-muted" th:text="'#' + ${g.id}">#1</td>
+          <td class="font-semibold" th:text="${g.testTitle}">Java Core</td>
+          <td th:text="${g.variants} + ' ta'">4 ta</td>
+          <td><span class="badge bg-brand-soft text-brand" th:text="${g.status == 'DONE'} ? 'TAYYOR' : ${g.status}">TAYYOR</span></td>
+          <td class="text-muted" th:text="${g.createdAt}">2026-12-18 10:42</td>
+          <td class="text-right"><a class="btn btn-sm" th:href="@{/generations/{id}(id=${g.id})}"><i class="ti ti-eye"></i> Ko'rish</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(recentGenerations)}">
+          <td colspan="6" class="text-muted">Hali generatsiya yo'q. <a th:href="@{/generate}" class="font-semibold text-brand">Birinchisini yarating</a>.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
+</section>
 </body>
 </html>
