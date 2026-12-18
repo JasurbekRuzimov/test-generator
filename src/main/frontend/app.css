@@ -152,3 +152,22 @@
     @apply text-xl;
   }
 }
+
+/* Maxfiylik siyosati va foydalanish shartlari matni */
+@layer components {
+  .legal {
+    @apply leading-relaxed;
+  }
+  .legal h2 {
+    @apply mt-8 mb-3 text-xl font-bold first:mt-0;
+  }
+  .legal p {
+    @apply mb-4 text-ink/85;
+  }
+  .legal ul {
+    @apply mb-4 list-disc space-y-2 pl-6 text-ink/85;
+  }
+  .legal a {
+    @apply font-semibold text-brand underline-offset-2 hover:underline;
+  }
+}

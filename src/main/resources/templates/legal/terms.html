@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{legal/_page :: page(title='Foydalanish shartlari', updated='18-dekabr, 2026', content=~{::section})}">
+<body>
+<section>
+  <p>Ushbu shartlar Examaker (<b>examaker.uz</b>, keyingi o'rinlarda "Xizmat") dan foydalanish qoidalarini belgilaydi. Ro'yxatdan o'tish yoki Xizmatdan foydalanish orqali siz ushbu shartlarga rozilik bildirasiz.</p>
+
+  <h2>1. Xizmat</h2>
+  <p>Examaker test savollarini import qilish, ulardan aralashtirilgan variantlar va javoblar kaliti bilan PDF fayllar yaratish imkonini beradi. Free tarif bepul. Pro tarif imkoniyatlari va narxi alohida e'lon qilinadi.</p>
+
+  <h2>2. Akkaunt</h2>
+  <ul>
+    <li>Ro'yxatdan o'tishda to'g'ri ma'lumot kiriting.</li>
+    <li>Parolingiz xavfsizligi uchun o'zingiz javobgarsiz. Akkauntingizdan begona foydalanilganini sezsangiz, darhol bizga xabar bering.</li>
+    <li>Bitta akkauntdan faqat uning egasi foydalanishi kerak.</li>
+  </ul>
+
+  <h2>3. Sizning kontentingiz</h2>
+  <p>Siz yuklagan testlar va savollar sizga tegishli bo'lib qoladi. Biz ulardan faqat Xizmatni ko'rsatish uchun foydalanamiz: saqlaymiz, qayta ishlaymiz va siz uchun PDF yaratamiz. Yuklagan kontentingizdan foydalanishga huquqingiz borligiga va u boshqalarning mualliflik huquqlarini buzmasligiga siz javobgarsiz.</p>
+
+  <h2>4. Taqiqlangan harakatlar</h2>
+  <ul>
+    <li>Qonunga zid, haqoratli yoki boshqalarning huquqlarini buzadigan kontent yuklash.</li>
+    <li>Xizmatni buzishga, boshqa foydalanuvchilar ma'lumotlariga kirishga yoki serverga ortiqcha yuklama berishga urinish.</li>
+    <li>Xizmatdan avtomatlashtirilgan vositalar bilan ommaviy foydalanish.</li>
+  </ul>
+  <p>Ushbu qoidalar buzilsa, akkaunt ogohlantirishsiz bloklanishi mumkin.</p>
+
+  <h2>5. Javobgarlikni cheklash</h2>
+  <p>Xizmat "boricha" taqdim etiladi. Biz uning uzluksiz va xatosiz ishlashi uchun harakat qilamiz, lekin buni kafolatlay olmaymiz. Yaratilgan testlar va javoblar kalitini foydalanishdan oldin tekshirib chiqishni tavsiya qilamiz. Xizmatdan foydalanish natijasida yuzaga kelgan bilvosita zararlar uchun javobgar emasmiz.</p>
+
+  <h2>6. Akkauntni o'chirish</h2>
+  <p>Siz istalgan vaqtda akkauntingizni o'chirishni so'rashingiz mumkin. Bunda testlaringiz va PDF fayllaringiz ham o'chiriladi. Ma'lumotlar bilan qanday ishlashimiz <a th:href="@{/privacy}">Maxfiylik siyosati</a>da yozilgan.</p>
+
+  <h2>7. O'zgarishlar</h2>
+  <p>Shartlar yangilanishi mumkin. Yangilangan sana sahifa boshida ko'rsatiladi. O'zgarishlardan keyin Xizmatdan foydalanishni davom ettirsangiz, yangi shartlarga rozi bo'lgan hisoblanasiz.</p>
+
+  <h2>8. Qo'llaniladigan qonun</h2>
+  <p>Ushbu shartlar O'zbekiston Respublikasi qonunchiligiga muvofiq tartibga solinadi.</p>
+
+  <h2>9. Aloqa</h2>
+  <p>Savollar uchun: <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}">support@examaker.uz</a></p>
+</section>
+</body>
+</html>

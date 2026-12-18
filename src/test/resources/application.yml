@@ -13,6 +13,8 @@ spring:
     baseline-version: 1
 
 app:
+  contact:
+    email: support@example.com
   storage:
     dir: target/test-storage
   admin:

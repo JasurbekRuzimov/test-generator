@@ -1,0 +1,47 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{legal/_page :: page(title='Maxfiylik siyosati', updated='18-dekabr, 2026', content=~{::section})}">
+<body>
+<section>
+  <p>Ushbu siyosat Examaker (<b>examaker.uz</b>, keyingi o'rinlarda "Xizmat") qanday ma'lumotlarni to'plashi, ulardan qanday foydalanishi va qanday himoya qilishini tushuntiradi. Xizmatdan foydalanish orqali siz ushbu siyosatga rozilik bildirasiz.</p>
+
+  <h2>1. Qanday ma'lumotlarni to'playmiz</h2>
+  <ul>
+    <li><b>Akkaunt ma'lumotlari:</b> ismingiz, email manzilingiz va parolingiz. Parol faqat shifrlangan (BCrypt xesh) ko'rinishda saqlanadi, biz uning asl matnini ko'ra olmaymiz.</li>
+    <li><b>Google orqali kirganda:</b> Google akkauntingizdagi ism, email manzil, emailning tasdiqlanganligi haqidagi belgi va Google akkaunt identifikatori. Biz Google parolingizni olmaymiz, kontaktlaringiz, fayllaringiz yoki boshqa Google ma'lumotlaringizga kirish huquqini so'ramaymiz.</li>
+    <li><b>Siz yuklagan kontent:</b> import qilingan test fayllari, savollar, javob variantlari, test nomlari va yaratilgan PDF fayllar.</li>
+    <li><b>Texnik ma'lumotlar:</b> tizimga kirgan holatni saqlash uchun sessiya cookie'si, brauzeringizda saqlanadigan yorug' yoki qorong'i rejim tanlovi, server jurnallaridagi IP manzil va so'rov vaqti.</li>
+  </ul>
+
+  <h2>2. Ma'lumotlardan qanday foydalanamiz</h2>
+  <ul>
+    <li>Akkauntingizni yaratish va sizni tizimga kiritish uchun.</li>
+    <li>Testlaringizni saqlash, variantlar va PDF fayllar yaratish uchun.</li>
+    <li>Xizmat xavfsizligini ta'minlash va suiiste'molning oldini olish uchun.</li>
+    <li>Siz murojaat qilganingizda javob berish uchun.</li>
+  </ul>
+  <p>Biz ma'lumotlaringizni sotmaymiz, reklama maqsadida ishlatmaymiz va uchinchi shaxslarga bermaymiz. Faqat qonun talab qilgan holatlar bundan mustasno.</p>
+
+  <h2>3. Google foydalanuvchi ma'lumotlari</h2>
+  <p>Google orqali olingan ma'lumotlar (ism, email, akkaunt identifikatori) faqat sizni tizimga kiritish va akkauntingizni boshqarish uchun ishlatiladi. Bu ma'lumotlardan foydalanish <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a> talablariga, jumladan Limited Use talablariga mos keladi.</p>
+
+  <h2>4. Kim ko'ra oladi</h2>
+  <p>Testlaringiz va PDF fayllaringizni faqat siz ko'rasiz. Boshqa foydalanuvchilar ularga kira olmaydi. Xizmat administratori texnik yordam va xavfsizlik maqsadida akkauntlar ro'yxatini (ism, email, testlar soni) ko'ra oladi.</p>
+
+  <h2>5. Saqlash va himoya</h2>
+  <p>Ma'lumotlar Xizmat serverlarida saqlanadi. Ulanishlar HTTPS orqali shifrlanadi, parollar xeshlanadi, har bir so'rovda ma'lumot egasi tekshiriladi. Ma'lumotlaringiz akkauntingiz faol bo'lgan muddat davomida saqlanadi.</p>
+
+  <h2>6. Sizning huquqlaringiz</h2>
+  <p>Siz istalgan vaqtda ma'lumotlaringiz nusxasini so'rashingiz, ularni tuzatishni yoki akkauntingizni barcha ma'lumotlari bilan o'chirishni talab qilishingiz mumkin. Buning uchun quyidagi email orqali murojaat qiling. So'rov 30 kun ichida bajariladi. Google akkauntingizdan Examaker'ga berilgan ruxsatni <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google akkaunt sozlamalari</a>da istalgan vaqtda bekor qilishingiz mumkin.</p>
+
+  <h2>7. Bolalar</h2>
+  <p>Xizmat o'qituvchilar uchun mo'ljallangan. 13 yoshgacha bo'lgan bolalar akkaunt ochmasligi kerak.</p>
+
+  <h2>8. O'zgarishlar</h2>
+  <p>Ushbu siyosat yangilanishi mumkin. Yangilangan sana sahifa boshida ko'rsatiladi. Muhim o'zgarishlar haqida saytda xabar beriladi.</p>
+
+  <h2>9. Aloqa</h2>
+  <p>Savollar va so'rovlar uchun: <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}">support@examaker.uz</a></p>
+</section>
+</body>
+</html>

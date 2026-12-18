@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, updated, content)">
+<head>
+  <title th:text="${title} + ' · Examaker'">Examaker</title>
+  <th:block th:replace="~{fragments :: assets}"/>
+</head>
+<body>
+<header class="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
+  <a th:replace="~{fragments :: logo}"></a>
+  <button th:replace="~{fragments :: themeToggle}"></button>
+</header>
+<main class="mx-auto max-w-3xl px-6 pt-6 pb-20">
+  <h1 class="text-4xl font-extrabold" th:text="${title}">Sarlavha</h1>
+  <p class="mt-2 text-sm text-muted">Oxirgi yangilanish: <span th:text="${updated}">18-dekabr, 2026</span></p>
+  <article class="legal card mt-8 p-8 sm:p-10" th:insert="${content}"></article>
+</main>
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-3xl flex-wrap justify-between gap-4 px-6 py-7 text-sm text-muted">
+    <span>© Examaker</span>
+    <span class="flex gap-6"><a th:href="@{/}">Bosh sahifa</a><a th:href="@{/privacy}">Maxfiylik siyosati</a><a th:href="@{/terms}">Foydalanish shartlari</a></span>
+  </div>
+</footer>
+</body>
+</html>
