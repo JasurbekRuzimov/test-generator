@@ -43,9 +43,20 @@
       </th:block>
     </nav>
 
-    <div class="rounded-2xl border border-line bg-surface-2 p-4">
-      <div class="flex items-center gap-2 font-bold"><i class="ti ti-gift text-brand"></i> Free tarif</div>
-      <p class="mt-1 text-xs text-muted">Pro tez kunda: onlayn imtihon, reyting va anti-cheating.</p>
+    <div th:if="${planInfo != null}" class="rounded-2xl border border-line bg-surface-2 p-4">
+      <th:block th:unless="${planInfo.pro}">
+        <div class="flex items-center gap-2 font-bold"><i class="ti ti-gift text-brand"></i> Free tarif</div>
+        <div class="mt-2 flex justify-between text-xs text-muted">
+          <span>Bu oy generatsiya</span><b class="text-ink" th:text="|${planInfo.used} / ${planInfo.limit}|">3 / 15</b>
+        </div>
+        <div class="tour-bar mt-1.5"><span th:style="|width:${planInfo.usedPercent}%|"></span></div>
+        <a th:href="@{/pricing}" class="btn btn-primary btn-sm mt-3 w-full"><i class="ti ti-crown"></i> Pro'ga o'tish</a>
+      </th:block>
+      <a th:if="${planInfo.pro}" th:href="@{/pricing}" class="block">
+        <div class="flex items-center gap-2 font-bold"><i class="ti ti-crown text-brand"></i> Pro tarif</div>
+        <p class="mt-1 text-xs text-muted"
+           th:text="${planInfo.proUntil != null} ? ${planInfo.proUntil} + ' gacha · cheksiz generatsiya' : 'Cheksiz generatsiya va onlayn imtihon'">Cheksiz</p>
+      </a>
     </div>
   </aside>
 

@@ -13,6 +13,9 @@ public interface GenerationRepository extends JpaRepository<GenerationEntity, Lo
 
     long countByTestOwnerId(Long ownerId);
 
+    /** Free tarif limiti uchun: shu oydagi generatsiyalar. */
+    long countByTestOwnerIdAndCreatedAtGreaterThanEqual(Long ownerId, java.time.Instant from);
+
     @Query("select coalesce(sum(g.variantCount), 0) from GenerationEntity g where g.test.owner.id = :ownerId")
     long sumVariantsByOwnerId(@Param("ownerId") Long ownerId);
 }

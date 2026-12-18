@@ -167,8 +167,14 @@ public class AppPageController {
             }
         }
 
-        var gen = generationService.generate(me.getId(), testId, questionCount, variantCount,
-            shuffleQuestions, shuffleOptions, parsedSeed);
+        uz.testgenerator.domain.GenerationEntity gen;
+        try {
+            gen = generationService.generate(me.getId(), testId, questionCount, variantCount,
+                shuffleQuestions, shuffleOptions, parsedSeed);
+        } catch (uz.testgenerator.service.PlanService.GenerationLimitException ex) {
+            ra.addFlashAttribute("toastError", ex.getMessage());
+            return "redirect:/generate";
+        }
         ra.addFlashAttribute("toastSuccess", "Generatsiya tayyor: " + gen.getVariantCount() + " ta variant.");
         return "redirect:/generations/" + gen.getId();
     }

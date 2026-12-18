@@ -56,6 +56,9 @@ public class UserEntity {
     @Column(nullable = false, length = 20)
     private Plan plan = Plan.FREE;
 
+    /** Pro tugash vaqti. Pro bo'lib, null bo'lsa: muddatsiz. */
+    private Instant proUntil;
+
     /** Kamida bitta PDF yuklab olingan ("Boshlash ro'yxati" uchun). */
     @Column(name = "pdf_downloaded", nullable = false)
     private boolean pdfDownloaded = false;
@@ -89,6 +92,8 @@ public class UserEntity {
     public void setOnboardingTourDone(boolean onboardingTourDone) { this.onboardingTourDone = onboardingTourDone; }
     public String getDismissedHints() { return dismissedHints; }
     public void setDismissedHints(String dismissedHints) { this.dismissedHints = dismissedHints; }
+    public Instant getProUntil() { return proUntil; }
+    public void setProUntil(Instant proUntil) { this.proUntil = proUntil; }
     public Plan getPlan() { return plan; }
     public void setPlan(Plan plan) { this.plan = plan; }
     public boolean isPdfDownloaded() { return pdfDownloaded; }

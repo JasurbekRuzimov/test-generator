@@ -28,12 +28,15 @@ public class GenerationService {
     private final GeneratedVariantRepository variantRepository;
     private final StorageService storageService;
     private final PdfRenderService pdfRenderService;
+    private final PlanService planService;
 
     public GenerationService(TestRepository testRepository,
                              GenerationRepository generationRepository,
                              GeneratedVariantRepository variantRepository,
                              StorageService storageService,
-                             PdfRenderService pdfRenderService) {
+                             PdfRenderService pdfRenderService,
+                             PlanService planService) {
+        this.planService = planService;
         this.testRepository = testRepository;
         this.generationRepository = generationRepository;
         this.variantRepository = variantRepository;
@@ -49,6 +52,9 @@ public class GenerationService {
                                      boolean shuffleQuestions,
                                      boolean shuffleOptions,
                                      Long seed) throws IOException {
+
+        // Free tarif: oylik limit
+        planService.checkGenerationAllowed(ownerId);
 
         TestEntity test = testRepository.findByIdAndOwnerId(testId, ownerId)
             .orElseThrow(() -> new NotFoundException("Test topilmadi: " + testId));

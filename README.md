@@ -9,6 +9,8 @@
 - Savollar va variantlarni aralashtirib PDF yaratadi, har bir PDF oxirida javoblar kaliti
 - **Onlayn imtihon (Pro):** o'qituvchi imtihon ochadi va 6 xonali bir martalik kod beradi. Talabalar `/join` sahifasida faqat kod va ism bilan qo'shiladi (300 tagacha, `APP_EXAM_MAX_PARTICIPANTS`). Har talabaga savollar va variantlar aralashtiriladi, vaqt chegarasi, jonli reyting, savollar tahlili va Excel eksport
 - **Anti-cheating:** test to'liq ekranda; to'liq ekrandan chiqish yoki boshqa oynaga o'tish 3 marta bo'lsa (`APP_EXAM_MAX_VIOLATIONS`), test avtomatik yakunlanadi va o'qituvchiga ko'rinadi. Nusxa olish/qo'yish va o'ng tugma bloklanadi
+- **Tariflar:** Free (oyiga 15 ta generatsiya, `APP_FREE_GENERATIONS_PER_MONTH`) va Pro (49 000 so'm/oy, `APP_PRO_PRICE_UZS`). Hozircha Pro'ni admin "Foydalanuvchilar" sahifasidan beradi (1/3/12 oy yoki muddatsiz), har biri to'lovlar tarixiga yoziladi
+- Click/Payme ulash: `uz.testgenerator.payment.PaymentGateway` ni amalga oshiruvchi bean yozing va callback'da `PaymentService.markPaid(...)` ni chaqiring; "Tariflar" sahifasida tugma o'zi paydo bo'ladi
 - Admin uchun "Foydalanuvchilar" sahifasi (bloklash / faollashtirish)
 - Yorug' va qorong'i rejim
 
