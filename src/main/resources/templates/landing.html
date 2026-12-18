@@ -19,6 +19,7 @@
       <a href="#imkoniyatlar" class="hover:text-ink">Imkoniyatlar</a>
       <a href="#qanday" class="hover:text-ink">Qanday ishlaydi</a>
       <a href="#tariflar" class="hover:text-ink">Tariflar</a>
+      <a href="#hamkorlik" class="hover:text-ink">Hamkorlik</a>
     </nav>
     <div class="flex items-center gap-2.5">
       <button th:replace="~{fragments :: themeToggle}"></button>
@@ -136,6 +137,38 @@
   <div th:replace="~{pricing-cards :: cards(cta=true)}"></div>
 </section>
 
+<!-- Hamkorlik: maktablar va o'quv markazlari -->
+<section id="hamkorlik" class="mx-auto max-w-6xl scroll-mt-10 px-6 py-16">
+  <div class="card grid items-center gap-10 p-10 sm:p-14 lg:grid-cols-5">
+    <div class="lg:col-span-3">
+      <span class="chip"><i class="ti ti-building-community"></i> Hamkorlik</span>
+      <h2 class="mt-4 text-3xl font-bold sm:text-4xl">Maktablar va o'quv markazlari bilan hamkorlik qilamiz</h2>
+      <p class="mt-4 text-lg text-muted">
+        Examaker'ni maktabingiz yoki o'quv markazingizda joriy qilmoqchimisiz? O'qituvchilaringiz uchun test
+        generatsiyasi va o'quvchilardan onlayn imtihon olishni birga yo'lga qo'yamiz.
+      </p>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> O'qituvchilar uchun test generatsiyasi</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> O'quvchilardan onlayn imtihon</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Ulanish va o'rgatishda yordam</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Kelishilgan shartlar asosida</li>
+      </ul>
+    </div>
+    <div class="rounded-2xl bg-surface-2 p-8 lg:col-span-2">
+      <div class="text-lg font-bold">Hamkorlik uchun bog'laning</div>
+      <p class="mt-1 text-sm text-muted">Taklifingizni yozing, tez orada javob beramiz.</p>
+      <a th:href="'mailto:' + ${contactEmail} + '?subject=Examaker%20hamkorlik'" class="btn btn-primary mt-6 w-full">
+        <i class="ti ti-mail"></i> Email orqali yozish
+      </a>
+      <a th:if="${helpLinks != null and helpLinks.containsKey('telegram')}" th:href="${helpLinks.get('telegram')}"
+         target="_blank" rel="noopener" class="btn mt-3 w-full">
+        <i class="ti ti-brand-telegram text-[#229ED9]"></i> Telegram orqali
+      </a>
+      <p class="mt-4 truncate text-center text-sm text-muted" th:text="${contactEmail}">support@examaker.uz</p>
+    </div>
+  </div>
+</section>
+
 <!-- Chaqiriq -->
 <section class="mx-auto max-w-6xl px-6 pt-8 pb-20">
   <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-linear-to-br from-brand to-brand-2 p-10 text-on-brand sm:p-14 md:flex-row md:items-center">
@@ -150,7 +183,7 @@
 <footer class="border-t border-line">
   <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 py-7 text-sm text-muted">
     <span>© <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> Examaker</span>
-    <span class="flex flex-wrap gap-6"><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#tariflar">Tariflar</a><a th:href="@{/privacy}">Maxfiylik siyosati</a><a th:href="@{/terms}">Foydalanish shartlari</a></span>
+    <span class="flex flex-wrap gap-6"><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#tariflar">Tariflar</a><a href="#hamkorlik">Hamkorlik</a><a th:href="@{/privacy}">Maxfiylik siyosati</a><a th:href="@{/terms}">Foydalanish shartlari</a></span>
   </div>
 </footer>
 
