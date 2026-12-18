@@ -36,6 +36,11 @@ public class GenerationEntity {
     @Column(nullable = false)
     private String status = "DONE";
 
+    /** Varaq shabloni; eski generatsiyalarda null (Klassik 2 ustun). */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private SheetTemplate template;
+
     public GenerationEntity() {}
 
     public GenerationEntity(TestEntity test, int questionCount, int variantCount, boolean shuffleQuestions, boolean shuffleOptions, Long seed) {
@@ -57,4 +62,6 @@ public class GenerationEntity {
     public Instant getCreatedAt() { return createdAt; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public SheetTemplate getTemplate() { return template; }
+    public void setTemplate(SheetTemplate template) { this.template = template; }
 }

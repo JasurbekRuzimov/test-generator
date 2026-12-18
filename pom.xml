@@ -78,6 +78,12 @@
       <artifactId>openpdf</artifactId>
       <version>1.3.39</version>
     </dependency>
+    <!-- PDF sahifasini rasmga aylantirish (generate sahifasidagi jonli ko'rinish uchun) -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.8</version>
+    </dependency>
 
     <dependency>
       <groupId>org.apache.poi</groupId>

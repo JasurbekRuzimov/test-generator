@@ -30,7 +30,7 @@
       page: '/generate',
       targets: ['[data-tour="generate"]'],
       title: 'Variantlarni yarating',
-      text: 'Test va variantlar sonini tanlab, tugmani bosing. Har bir PDF\'da savollar va javoblar aralashtiriladi, oxirida javoblar kaliti bo\'ladi.'
+      text: 'Test va variantlar sonini tanlang, pastda varaq shablonini tanlab, tugmani bosing. Har bir PDF\'da savollar va javoblar aralashtiriladi, javoblar kaliti alohida yuklab olinadi.'
     }
   ];
 
