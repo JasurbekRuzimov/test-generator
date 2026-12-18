@@ -13,3 +13,4 @@ generated
 Dockerfile
 docker-compose*.yml
 deploy
+backups

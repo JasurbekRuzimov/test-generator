@@ -87,15 +87,40 @@ Yangilash (yangi kod):
 ```bash
 cd /opt/examaker && git pull && docker compose up -d --build
 ```
-Zaxira nusxa (backup):
-```bash
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > /opt/backup-$(date +%F).dump
-```
-Cron bilan har kuni soat 3:00 da: `crontab -e` va qator qo'shing:
-```
-0 3 * * * cd /opt/examaker && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > /opt/backup-$(date +\%F).dump
-```
+Zaxira nusxa (backup): pastdagi "Kunlik backup" bo'limiga qarang.
+
 Loglar: `docker compose logs -f app`. To'xtatish: `docker compose down` (ma'lumotlar volume'larda qoladi).
 `docker compose down -v` ni ishlatmang: u bazani ham o'chiradi.
 
 `.env` ni o'zgartirgandan keyin: `docker compose up -d` (qayta build shart emas).
+
+## Kunlik backup va Telegram kanal
+`backup` servisi har kuni `BACKUP_TIME` da (standart 03:00, Toshkent) bazaning nusxasini oladi:
+`pg_dump` → gzip → (parol bo'lsa) AES-256 shifrlash → `./backups/` papkasiga va Telegram kanalga.
+50 MB dan katta fayl 45 MB'lik bo'laklarga (`.part00`, `.part01`, ...) bo'linib yuboriladi.
+Lokal nusxalar `BACKUP_KEEP_DAYS` kun (standart 14) saqlanadi. Telegram'ga yuborilmasa, kanalga ogohlantirish xabari keladi.
+
+**Telegram'ni sozlash (bir marta):**
+1. Telegram'da @BotFather → `/newbot` → nom bering. U bergan tokenni `.env` dagi `BACKUP_TELEGRAM_BOT_TOKEN` ga yozing.
+2. Yopiq (private) kanal oching, botni kanalga **admin** qilib qo'shing ("Post messages" ruxsati bilan).
+3. Kanalga istalgan xabar yozing, keyin serverda kanal ID'sini oling:
+   ```bash
+   source .env && curl -s "https://api.telegram.org/bot$BACKUP_TELEGRAM_BOT_TOKEN/getUpdates" | grep -o '"chat":{"id":-100[0-9]*' | head -1
+   ```
+   Chiqqan `-100...` raqamni `BACKUP_TELEGRAM_CHAT_ID` ga yozing.
+4. `BACKUP_PASSPHRASE` ga uzun parol yozing va uni alohida joyda saqlang (parolsiz backup'ni ochib bo'lmaydi).
+5. Qo'llash va darhol sinab ko'rish:
+   ```bash
+   docker compose up -d --build backup
+   docker compose run --rm backup now
+   ```
+   Kanalga `examaker_YYYY-MM-DD_HH-MM.dump.gz.enc` fayli kelishi kerak.
+
+**Backup'dan tiklash:**
+Telegram'dan yuklab olingan faylni (bo'laklar bo'lsa, hammasini) serverdagi `/opt/examaker/backups/` ga qo'ying, keyin:
+```bash
+docker compose stop app
+docker compose run --rm backup restore /backups/examaker_2026-12-18_03-00.dump.gz.enc
+#   bo'laklar bo'lsa birinchisini bering: /backups/....dump.gz.enc.part00
+docker compose start app
+```

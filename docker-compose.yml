@@ -46,6 +46,28 @@ services:
       # Standart: faqat serverning o'zidan (nginx/Caddy orqali) ochiladi
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
 
+  # Har kuni BACKUP_TIME da baza nusxasi: ./backups papkasiga va (sozlansa) Telegram kanalga
+  backup:
+    build: ./deploy/backup
+    image: examaker-backup:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Tashkent
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-examaker}
+      PGUSER: ${POSTGRES_USER:-examaker}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_TIME: ${BACKUP_TIME:-03:00}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_TELEGRAM_BOT_TOKEN: ${BACKUP_TELEGRAM_BOT_TOKEN:-}
+      BACKUP_TELEGRAM_CHAT_ID: ${BACKUP_TELEGRAM_CHAT_ID:-}
+    volumes:
+      - ./backups:/backups
+
   caddy:
     image: caddy:2-alpine
     profiles: ["https"]

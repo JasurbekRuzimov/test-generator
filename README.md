@@ -38,7 +38,7 @@ Prod'da `APP_ADMIN_USERNAME` va `APP_ADMIN_PASSWORD` environment variable'lari b
 cp .env.example .env   # POSTGRES_PASSWORD va APP_ADMIN_PASSWORD ni to'ldiring
 docker compose up -d --build
 ```
-Ilova + PostgreSQL ko'tariladi, ilova `127.0.0.1:8080` da. HTTPS (nginx yoki Caddy), eski bazani ko'chirish va backup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
+Ilova + PostgreSQL + kunlik backup (Telegram kanalga ham) ko'tariladi, ilova `127.0.0.1:8080` da. HTTPS (nginx yoki Caddy), eski bazani ko'chirish va backup sozlash: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 
 ## Baza migratsiyalari (Flyway)
 Sxema `src/main/resources/db/migration` dagi migratsiyalar bilan boshqariladi.
