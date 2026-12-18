@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import uz.testgenerator.security.AppUserPrincipal;
 import uz.testgenerator.service.GenerationService;
+import uz.testgenerator.service.OnboardingService;
 
 import java.nio.file.Path;
 
@@ -18,9 +19,11 @@ import java.nio.file.Path;
 public class FileDownloadController {
 
     private final GenerationService generationService;
+    private final OnboardingService onboardingService;
 
-    public FileDownloadController(GenerationService generationService) {
+    public FileDownloadController(GenerationService generationService, OnboardingService onboardingService) {
         this.generationService = generationService;
+        this.onboardingService = onboardingService;
     }
 
     @GetMapping("/{variantId}/download")
@@ -29,6 +32,7 @@ public class FileDownloadController {
                                              @AuthenticationPrincipal AppUserPrincipal me) {
         Path path = generationService.getVariantFile(genId, variantId, me.getId());
         Resource resource = new FileSystemResource(path);
+        onboardingService.markPdfDownloaded(me.getId());
 
         String filename = path.getFileName().toString();
 

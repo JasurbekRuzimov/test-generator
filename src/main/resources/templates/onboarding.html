@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Birinchi kirishdagi tanishuv turi: xush kelibsiz oynasi va 4 qadam (static/js/onboarding.js).
+  Faqat turni hali tugatmagan yoki o'tkazib yubormagan foydalanuvchiga chiqadi.
+-->
+<div th:fragment="tour" x-data="tour" x-cloak>
+
+  <!-- Xush kelibsiz oynasi -->
+  <template x-if="mode === 'welcome'">
+    <div>
+      <div class="tour-dim" x-transition.opacity></div>
+      <div class="tour-modal" role="dialog" aria-modal="true" aria-labelledby="tour-welcome-title"
+           x-transition:enter="transition duration-300 ease-out"
+           x-transition:enter-start="opacity-0 scale-95">
+        <div class="relative grid h-48 place-items-center overflow-hidden bg-linear-to-br from-brand to-brand-2">
+          <span class="absolute -top-24 -left-16 size-64 rounded-full bg-white/15"></span>
+          <span class="absolute -right-10 -bottom-16 size-44 rounded-full bg-white/15"></span>
+          <div class="relative h-32 w-72 float-soft">
+            <div class="tour-paper left-6 top-3 -rotate-12"><b></b><i></i><i></i><i class="w-3/5"></i><i></i></div>
+            <div class="tour-paper right-6 top-3 rotate-10"><b></b><i></i><i class="w-4/5"></i><i></i><i></i></div>
+            <div class="tour-paper left-1/2 top-0 z-10 -translate-x-1/2"><b></b><i></i><i></i><i class="w-1/2"></i><i></i></div>
+          </div>
+          <i class="ti ti-sparkles absolute top-8 left-28 text-2xl text-white"></i>
+          <i class="ti ti-star-filled absolute top-10 right-32 text-base text-white"></i>
+          <i class="ti ti-sparkles absolute right-28 bottom-8 text-lg text-white"></i>
+        </div>
+        <div class="p-7 sm:px-8">
+          <span class="chip"><i class="ti ti-hand-finger"></i> 1 daqiqalik tanishuv</span>
+          <h2 id="tour-welcome-title" class="mt-3 text-2xl font-extrabold">
+            Xush kelibsiz, <span th:text="${me.firstName}">Ali</span>!
+          </h2>
+          <p class="mt-1.5 text-muted">Examaker'da birinchi test variantlaringizni qanday yaratishni 4 qadamda ko'rsatib beramiz.</p>
+          <div class="mt-5 grid grid-cols-2 gap-2.5 text-sm sm:grid-cols-4">
+            <div class="rounded-xl bg-surface-2 p-3"><span class="mb-2 grid size-7 place-items-center rounded-lg bg-brand-soft text-xs font-extrabold text-brand">1</span>Shablonni yuklab oling</div>
+            <div class="rounded-xl bg-surface-2 p-3"><span class="mb-2 grid size-7 place-items-center rounded-lg bg-brand-soft text-xs font-extrabold text-brand">2</span>Savollarni yozing</div>
+            <div class="rounded-xl bg-surface-2 p-3"><span class="mb-2 grid size-7 place-items-center rounded-lg bg-brand-soft text-xs font-extrabold text-brand">3</span>Faylni import qiling</div>
+            <div class="rounded-xl bg-surface-2 p-3"><span class="mb-2 grid size-7 place-items-center rounded-lg bg-brand-soft text-xs font-extrabold text-brand">4</span>PDF variantlar oling</div>
+          </div>
+          <div class="mt-6 flex items-center justify-between gap-3">
+            <button type="button" class="text-sm font-semibold text-muted hover:text-ink" @click="skip()">Keyinroq, o'tkazib yuborish</button>
+            <button type="button" class="btn btn-primary" @click="start()">Boshladik <i class="ti ti-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Qadam: yoritilgan element va izoh oynasi -->
+  <template x-if="mode === 'step'">
+    <div>
+      <div class="tour-spot" :style="`top:${spot.top}px;left:${spot.left}px;width:${spot.width}px;height:${spot.height}px`"></div>
+      <div class="tour-pop" x-ref="pop" role="dialog" aria-live="polite"
+           :style="`top:${pop.top}px;left:${pop.left}px`">
+        <div class="text-xs font-bold uppercase tracking-wider text-brand" x-text="`${index + 1}-qadam / ${total}`"></div>
+        <div class="mt-1 text-lg font-extrabold" x-text="step.title"></div>
+        <p class="mt-1.5 text-sm leading-relaxed text-muted" x-text="step.text"></p>
+        <div class="tour-bar"><span :style="`width:${progress}`"></span></div>
+        <div class="mt-4 flex items-center justify-between gap-2">
+          <button type="button" class="text-sm font-semibold text-muted hover:text-ink" @click="skip()">O'tkazib yuborish</button>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm" x-show="index > 0" @click="go(index - 1)">Orqaga</button>
+            <button type="button" class="btn btn-primary btn-sm" @click="go(index + 1)">
+              <span x-text="index + 1 === total ? 'Tugatish' : 'Keyingi'"></span>
+              <i class="ti" :class="index + 1 === total ? 'ti-check' : 'ti-arrow-right'"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<!-- "?" yordam tugmasi: har doim ko'rinadi -->
+<div th:fragment="help" class="fixed right-5 bottom-5 z-40 lg:right-7 lg:bottom-7" x-data="{ open: false }" @keydown.escape.window="open = false">
+  <div x-show="open" x-cloak x-transition @click.outside="open = false"
+       class="card absolute right-0 bottom-16 w-80 p-2">
+    <div class="px-3 py-2 font-extrabold">Yordam</div>
+    <form th:action="@{/onboarding/restart}" method="post">
+      <button type="submit" class="nav-link w-full" onclick="sessionStorage.removeItem('examaker.tourStep')"><i class="ti ti-route"></i> Tanishuvni qayta boshlash</button>
+    </form>
+    <a class="nav-link" th:href="@{/tests/import(templates=1)}"><i class="ti ti-download"></i> Shablon fayllar</a>
+    <a class="nav-link" th:if="${helpLinks['video']}" th:href="${helpLinks['video']}" target="_blank" rel="noopener"><i class="ti ti-player-play"></i> Video yo'riqnoma</a>
+    <a class="nav-link" th:if="${helpLinks['telegram']}" th:href="${helpLinks['telegram']}" target="_blank" rel="noopener"><i class="ti ti-brand-telegram"></i> Telegram orqali yozish</a>
+  </div>
+  <button type="button" class="grid size-13 place-items-center rounded-full bg-linear-to-br from-brand to-brand-2 text-2xl text-on-brand shadow-soft transition hover:-translate-y-0.5"
+          @click="open = !open" aria-label="Yordam" title="Yordam">
+    <i class="ti ti-help"></i>
+  </button>
+</div>
+
+</body>
+</html>

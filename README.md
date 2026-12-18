@@ -3,7 +3,9 @@
 ## Nima qiladi?
 - Ochiq ro'yxatdan o'tish: email + parol yoki **Google orqali kirish**
 - Har bir foydalanuvchi faqat o'z testlari va generatsiyalarini ko'radi
-- TXT/DOCX test import (Q/A/B/C/D/ANS shablon)
+- Word (DOCX), Excel (XLSX) yoki TXT test import. Tayyor shablonlar: `/files/shablon.docx`, `/files/shablon.xlsx`
+- Yangi foydalanuvchi uchun tanishuv turi (o'tkazib yuborsa bo'ladi), import yo'riqnomasi, maslahatlar va "Boshlash ro'yxati"
+- "?" yordam tugmasi: turni qayta boshlash, shablonlar, video va Telegram havolalari (`APP_HELP_VIDEO_URL`, `APP_HELP_TELEGRAM_URL`)
 - Savollar va variantlarni aralashtirib PDF yaratadi, har bir PDF oxirida javoblar kaliti
 - Admin uchun "Foydalanuvchilar" sahifasi (bloklash / faollashtirish)
 - Yorug' va qorong'i rejim
@@ -47,7 +49,11 @@ Bu o'zgaruvchilar berilmasa, Google tugmasi ko'rinmaydi va qolgan hamma narsa is
 - Dev rejimida CSS'ni avtomatik qayta yig'ish uchun: `npm install && npm run watch:css`
 - Frontend build'ni o'tkazib yuborish: `mvn ... -DskipFrontend`
 
-## Test import shabloni (TXT)
+## Test import shabloni
+
+**Excel (XLSX):** birinchi varaq, har savol bitta qatorda: `Savol | A | B | C | D | Javob`. Birinchi qator sarlavha bo'lishi mumkin.
+
+**Word (DOCX) va TXT:**
 ```
 Q: Savol matni?
 A) Variant A
