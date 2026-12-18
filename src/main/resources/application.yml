@@ -22,7 +22,7 @@ spring:
 app:
   contact:
     # Maxfiylik siyosati va foydalanish shartlarida ko'rsatiladigan aloqa emaili
-    email: ${APP_CONTACT_EMAIL:support@examaker.uz}
+    email: ${APP_CONTACT_EMAIL:ruzimovjasur2105@gmail.com}
   admin:
     username: ${APP_ADMIN_USERNAME:admin}
     password: ${APP_ADMIN_PASSWORD:admin123}
