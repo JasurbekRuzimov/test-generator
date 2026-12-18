@@ -219,6 +219,51 @@
     animation: beacon 1.6s ease-out infinite;
   }
   .float-soft { animation: float-soft 4s ease-in-out infinite; }
+
+  /* Generate sahifasi: varaq shablonlari */
+  .sheet-tpl {
+    @apply relative rounded-2xl border-[1.5px] border-line bg-surface p-2 text-left transition hover:-translate-y-px hover:shadow-soft;
+  }
+  .sheet-tpl.is-active { @apply border-brand ring-4 ring-brand-soft; }
+  .sheet-tpl-thumb {
+    @apply relative block h-32 overflow-hidden rounded-xl border border-line bg-white;
+  }
+  .sheet-tpl-thumb img { @apply block w-full; }
+  .sheet-tpl-badge {
+    @apply absolute top-3.5 left-3.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-green-600;
+  }
+  .sheet-tpl-badge.is-pro { @apply border-0 bg-linear-to-r from-indigo-600 to-purple-500 text-white; }
+  .sheet-tpl-check {
+    @apply absolute top-3 right-3 grid size-6 place-items-center rounded-full bg-brand text-sm text-on-brand;
+  }
+  .sheet-tab {
+    @apply rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted transition hover:text-ink;
+  }
+  .sheet-tab.is-active { @apply border-transparent bg-brand-soft text-brand; }
+  .pro-chip {
+    @apply ml-1 inline-block rounded-full bg-linear-to-r from-indigo-600 to-purple-500 px-1.5 py-px align-[2px] text-[10px] font-extrabold text-white;
+  }
+  .seg {
+    @apply inline-flex flex-wrap gap-0.5 rounded-xl border border-line bg-surface-2 p-1;
+  }
+  .seg > label > span {
+    @apply block cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-semibold text-muted transition;
+  }
+  .seg > label > input:checked + span { @apply bg-surface text-ink shadow-sm; }
+  .seg > label > input:focus-visible + span { @apply ring-2 ring-brand; }
+  .switch-row {
+    @apply flex cursor-pointer items-start gap-3 py-3;
+  }
+  .switch-row b { @apply block text-sm font-semibold; }
+  .switch-row small { @apply block text-xs text-muted; }
+  .switch {
+    @apply relative mt-0.5 h-[22px] w-[38px] flex-none rounded-full bg-line transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand;
+  }
+  .switch::after {
+    content: '';
+    @apply absolute top-[3px] left-[3px] size-4 rounded-full bg-white shadow transition;
+  }
+  .peer:checked ~ .switch::after { transform: translateX(16px); }
 }
 
 @keyframes tour-breathe {

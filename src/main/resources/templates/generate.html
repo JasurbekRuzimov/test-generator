@@ -11,7 +11,7 @@
     <a th:href="@{/tests/import}" class="btn btn-primary mt-6" data-tour="generate"><i class="ti ti-file-import"></i> Test import qilish</a>
   </div>
 
-  <div th:if="${!#lists.isEmpty(tests) and !planInfo.pro}" class="mb-5 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-sm"
+  <div th:if="${!#lists.isEmpty(tests) and !planInfo.pro}" class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-sm"
        th:classappend="${planInfo.limitReached} ? 'border-danger/30 bg-danger-soft text-danger' : 'border-line bg-surface'">
     <span th:if="${!planInfo.limitReached}"><i class="ti ti-gift text-brand"></i>
       Free tarif: bu oy yana <b th:text="${planInfo.remaining}">12</b> ta generatsiya qilishingiz mumkin (<span th:text="|${planInfo.used}/${planInfo.limit}|">3/15</span>).</span>
@@ -20,75 +20,289 @@
     <a th:href="@{/pricing}" class="btn btn-sm"><i class="ti ti-crown"></i> Pro'ga o'tish</a>
   </div>
 
-  <form th:unless="${#lists.isEmpty(tests)}" class="card max-w-3xl p-6" th:action="@{/generate}" method="post"
-        th:with="showHints=${onboarding.tourDone and onboarding.show('generate-hints') and !planInfo.limitReached}"
-        th:attr="x-data=${showHints} ? 'hints(\'generate-hints\', 2)' : null">
-    <div class="grid gap-5 sm:grid-cols-2">
-      <label class="sm:col-span-2">
-        <span class="label">Test</span>
-        <select class="input" name="testId" required>
-          <option th:each="t : ${tests}" th:value="${t.id}"
-                  th:selected="${selectedTestId != null and selectedTestId == t.id}"
-                  th:text="${t.title} + ' (' + ${t.questionCount} + ' ta savol)'">Java Basics</option>
-        </select>
-      </label>
+  <script th:unless="${#lists.isEmpty(tests)}" th:src="@{/js/sheet-form.js}"></script>
 
-      <label>
-        <span class="label">Har bir variantdagi savollar soni</span>
-        <input type="number" class="input" name="questionCount" value="30" min="1" required>
-        <span class="hint">Testdagi savollardan ko'p bo'lsa, hammasi olinadi.</span>
-      </label>
+  <form th:unless="${#lists.isEmpty(tests)}" th:action="@{/generate}" method="post"
+        class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]"
+        x-data="sheetForm" @input.debounce.450ms="refresh()" @change="refresh()"
+        th:data-pro="${planInfo.pro}"
+        th:data-template="${sheet.template}"
+        th:data-font-size="${sheet.fontSize}"
+        th:data-columns="${sheet.columns}"
+        th:data-option-layout="${sheet.optionLayout}"
+        th:data-accent-color="${sheet.accentColor}"
+        th:data-has-logo="${sheetHasLogo}"
+        th:data-preview-url="@{/generate/preview}"
+        th:data-logo-url="@{/generate/logo}"
+        th:data-logo-delete-url="@{/generate/logo/delete}"
+        th:with="showHints=${onboarding.tourDone and onboarding.show('generate-hints') and !planInfo.limitReached}">
 
-      <div class="relative">
-        <label class="block">
-          <span class="label">Variantlar soni</span>
-          <input type="number" class="input" name="variantCount" value="4" min="1" max="100" required>
-        </label>
-        <th:block th:if="${showHints}">
-          <span class="hint-beacon top-11 right-4" x-show="open && i === 0"></span>
-          <div x-show="open && i === 0" x-cloak
-               class="hint-bubble relative z-20 mt-3 xl:absolute xl:top-0 xl:left-full xl:mt-0 xl:ml-8 xl:w-72">
-            <b class="block">Variantlar soni</b>
-            Har bir partadagi talabaga alohida variant berish uchun odatda 4 ta yetarli.
-            <div class="mt-2.5 flex items-center justify-between font-bold">
-              <button type="button" class="text-xs opacity-70 hover:opacity-100" @click="dismiss()">Hammasini yashirish</button>
-              <button type="button" class="rounded-lg bg-brand px-3 py-1 text-on-brand" @click="next()">Keyingi</button>
-            </div>
+    <div class="min-w-0 space-y-6">
+
+      <!-- 1. Test va variantlar -->
+      <div class="card p-6" th:attr="x-data=${showHints} ? 'hints(\'generate-hints\', 2)' : null">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="sm:col-span-2">
+            <span class="label">Test</span>
+            <select class="input" name="testId" required>
+              <option th:each="t : ${tests}" th:value="${t.id}"
+                      th:selected="${selectedTestId != null and selectedTestId == t.id}"
+                      th:text="${t.title} + ' (' + ${t.questionCount} + ' ta savol)'">Java Basics</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="label">Har bir variantdagi savollar soni</span>
+            <input type="number" class="input" name="questionCount" value="30" min="1" required>
+            <span class="hint">Testdagi savollardan ko'p bo'lsa, hammasi olinadi.</span>
+          </label>
+
+          <div class="relative">
+            <label class="block">
+              <span class="label">Variantlar soni</span>
+              <input type="number" class="input" name="variantCount" value="4" min="1" max="100" required>
+            </label>
+            <th:block th:if="${showHints}">
+              <span class="hint-beacon top-11 right-4" x-show="open && i === 0"></span>
+              <div x-show="open && i === 0" x-cloak
+                   class="hint-bubble relative z-20 mt-3 xl:absolute xl:top-0 xl:left-full xl:mt-0 xl:ml-8 xl:w-72">
+                <b class="block">Variantlar soni</b>
+                Har bir partadagi talabaga alohida variant berish uchun odatda 4 ta yetarli.
+                <div class="mt-2.5 flex items-center justify-between font-bold">
+                  <button type="button" class="text-xs opacity-70 hover:opacity-100" @click="dismiss()">Hammasini yashirish</button>
+                  <button type="button" class="rounded-lg bg-brand px-3 py-1 text-on-brand" @click="next()">Keyingi</button>
+                </div>
+              </div>
+            </th:block>
           </div>
-        </th:block>
-      </div>
 
-      <div class="relative space-y-3 sm:col-span-2">
-        <label class="flex items-center gap-3">
-          <input type="checkbox" name="shuffleQuestions" value="true" checked class="size-5 accent-[var(--color-brand)]">
-          <span>Savollarni aralashtirish</span>
-        </label>
-        <label class="flex items-center gap-3">
-          <input type="checkbox" name="shuffleOptions" value="true" checked class="size-5 accent-[var(--color-brand)]">
-          <span>Javob variantlarini aralashtirish</span>
-        </label>
-        <div th:if="${showHints}" x-show="open && i === 1" x-cloak
-             class="hint-bubble relative z-20 sm:absolute sm:top-0 sm:left-80 sm:w-72">
-          <b class="block">Aralashtirish</b>
-          Yonidagi talabadan ko'chirib olmaslik uchun ikkalasini ham yoqilgan holda qoldiring.
-          <div class="mt-2.5 flex items-center justify-between font-bold">
-            <span class="text-xs opacity-70">2 / 2</span>
-            <button type="button" class="rounded-lg bg-brand px-3 py-1 text-on-brand" @click="next()">Tushunarli</button>
+          <div class="relative flex flex-wrap gap-x-8 gap-y-3 sm:col-span-2">
+            <label class="flex items-center gap-3">
+              <input type="checkbox" name="shuffleQuestions" value="true" checked class="size-5 accent-[var(--color-brand)]">
+              <span>Savollarni aralashtirish</span>
+            </label>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" name="shuffleOptions" value="true" checked class="size-5 accent-[var(--color-brand)]">
+              <span>Javob variantlarini aralashtirish</span>
+            </label>
+            <div th:if="${showHints}" x-show="open && i === 1" x-cloak
+                 class="hint-bubble relative z-20 sm:absolute sm:top-8 sm:left-0 sm:w-72">
+              <b class="block">Aralashtirish</b>
+              Yonidagi talabadan ko'chirib olmaslik uchun ikkalasini ham yoqilgan holda qoldiring.
+              <div class="mt-2.5 flex items-center justify-between font-bold">
+                <span class="text-xs opacity-70">2 / 2</span>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1 text-on-brand" @click="next()">Tushunarli</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <details class="sm:col-span-2">
-        <summary class="cursor-pointer text-sm font-semibold text-muted">Qo'shimcha sozlamalar</summary>
-        <label class="mt-3 block">
-          <span class="label">Seed (ixtiyoriy)</span>
-          <input type="text" class="input" name="seed" placeholder="Masalan: 20260128">
-          <span class="hint">Bir xil seed bilan aynan bir xil variantlar qayta yaratiladi.</span>
-        </label>
-      </details>
+      <!-- 2. Varaq shabloni -->
+      <div class="card p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-lg font-bold"><i class="ti ti-layout-board text-brand"></i> Varaq shabloni</h2>
+          <span class="text-sm text-muted" th:text="${planInfo.pro} ? 'Pro: barcha shablonlar ochiq' : 'Free: 2 ta shablon · Pro: hammasi'">Free</span>
+        </div>
+        <input type="hidden" name="template" :value="template" th:value="${sheet.template}">
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <button type="button" th:each="t : ${sheetTemplates}"
+                  class="sheet-tpl" :class="template === $el.dataset.template && 'is-active'"
+                  th:data-template="${t}" th:data-pro="${t.pro}"
+                  th:data-font-size="${t.defaultFontSize}" th:data-columns="${t.defaultColumns}"
+                  th:data-option-layout="${t.defaultOptionLayout}"
+                  @click="pick($el)">
+            <span class="sheet-tpl-thumb">
+              <img th:src="@{/generate/thumbnail/{k}(k=${t.key})}" alt="" loading="lazy">
+              <span th:if="${t.pro and !planInfo.pro}" class="absolute inset-0 grid place-items-center bg-slate-900/45 text-2xl text-white"><i class="ti ti-lock"></i></span>
+            </span>
+            <span class="sheet-tpl-badge" th:classappend="${t.pro} ? 'is-pro'" th:text="${t.pro} ? 'PRO' : 'FREE'">FREE</span>
+            <span class="sheet-tpl-check" x-show="template === $el.closest('button').dataset.template" x-cloak><i class="ti ti-check"></i></span>
+            <b class="mt-2 block text-sm leading-snug" th:text="${t.title}">Klassik</b>
+            <small class="mt-0.5 block text-xs leading-snug text-muted" th:text="${t.description}">tavsif</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Varaq sozlamalari -->
+      <div class="card p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-lg font-bold"><i class="ti ti-adjustments-horizontal text-brand"></i> Varaq sozlamalari</h2>
+          <span class="text-sm text-muted">Bo'sh qoldirilgan maydon varaqda chiqmaydi</span>
+        </div>
+        <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <label class="sm:col-span-2">
+            <span class="label">Maktab / o'quv markazi nomi</span>
+            <input class="input" name="schoolName" maxlength="200" th:value="${sheet.schoolName}" placeholder="Masalan: Chilonzor tumani 145-maktab">
+          </label>
+          <label>
+            <span class="label">Sarlavha</span>
+            <input class="input" name="sheetTitle" maxlength="200" th:value="${sheet.sheetTitle}" placeholder="Bo'sh bo'lsa: test nomi">
+          </label>
+          <label>
+            <span class="label">Sinf / guruh</span>
+            <input class="input" name="className" maxlength="100" th:value="${sheet.className}" placeholder="Masalan: 7-sinf · II chorak">
+          </label>
+          <label>
+            <span class="label">O'qituvchi</span>
+            <input class="input" name="teacher" maxlength="100" th:value="${sheet.teacher}" placeholder="Ixtiyoriy">
+          </label>
+          <label>
+            <span class="label">Vaqt</span>
+            <input class="input" name="duration" maxlength="50" th:value="${sheet.duration}" placeholder="Masalan: 40 daqiqa">
+          </label>
+
+          <!-- Zamonaviy shablon: logo va rang -->
+          <div class="sm:col-span-2" x-show="template === 'MODERN'" x-cloak>
+            <span class="label">Logo <span class="pro-chip">PRO</span></span>
+            <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3">
+              <span class="grid size-11 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="ti ti-photo"></i></span>
+              <div class="min-w-0 flex-1 text-sm">
+                <b x-text="hasLogo ? (logoName || 'Logo yuklangan') : 'Logo yuklanmagan'">Logo</b>
+                <div class="text-xs text-muted">PNG yoki JPG, 2 MB gacha · keyingi safar ham ishlatiladi</div>
+                <div class="text-xs font-semibold text-danger" x-show="logoError" x-text="logoError"></div>
+              </div>
+              <label class="btn btn-sm cursor-pointer" @click="proOnly($event)" :class="logoBusy && 'opacity-60'">
+                <i class="ti ti-upload"></i> <span x-text="hasLogo ? 'Almashtirish' : 'Yuklash'">Yuklash</span>
+                <input type="file" accept="image/png,image/jpeg" class="sr-only" @change.stop="uploadLogo($event)">
+              </label>
+              <button type="button" class="btn btn-sm" x-show="hasLogo" @click="removeLogo()"><i class="ti ti-trash"></i></button>
+            </div>
+          </div>
+          <div x-show="template === 'MODERN'" x-cloak>
+            <span class="label">Rang</span>
+            <div class="flex gap-2.5 pt-1">
+              <label th:each="c : ${accentColors}" class="cursor-pointer">
+                <input type="radio" name="accentColor" class="peer sr-only" th:value="${c}" x-model="accentColor">
+                <span class="block size-7 rounded-full ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2"
+                      th:style="'background:' + ${c}"></span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <span class="label">Shrift o'lchami</span>
+            <div class="seg">
+              <label th:each="s : ${fontSizes}">
+                <input type="radio" name="fontSize" class="peer sr-only" th:value="${s}" x-model="fontSize">
+                <span th:text="${s}">12</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <span class="label">Ustunlar</span>
+            <div class="seg">
+              <label><input type="radio" name="columns" class="peer sr-only" value="1" x-model="columns"><span>1 ustun</span></label>
+              <label><input type="radio" name="columns" class="peer sr-only" value="2" x-model="columns"><span>2 ustun</span></label>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <span class="label">Javob variantlari</span>
+            <div class="seg">
+              <label th:each="l : ${optionLayouts}">
+                <input type="radio" name="optionLayout" class="peer sr-only" th:value="${l}" x-model="optionLayout">
+                <span th:text="${l.title}">2 × 2</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 divide-y divide-line border-t border-line">
+          <label class="switch-row">
+            <input type="hidden" name="_studentFields" value="on">
+            <input type="checkbox" name="studentFields" class="peer sr-only" th:checked="${sheet.studentFields}">
+            <span class="switch"></span>
+            <span><b>Ism, sinf, sana maydonlari</b><small>Varaq tepasida o'quvchi to'ldiradigan joylar</small></span>
+          </label>
+          <label class="switch-row" x-show="template !== 'OLYMPIAD'" @click="proOnly($event)">
+            <input type="hidden" name="_answerSheet" value="on">
+            <input type="checkbox" name="answerSheet" class="peer sr-only" th:checked="${sheet.answerSheet and planInfo.pro}">
+            <span class="switch"></span>
+            <span><b>Javoblar varaqasi alohida sahifada <span th:unless="${planInfo.pro}" class="pro-chip">PRO</span></b>
+              <small>Doirachali varaq: o'quvchi javobni shu varaqqa belgilaydi, tekshirish tezlashadi</small></span>
+          </label>
+          <label class="switch-row">
+            <input type="hidden" name="_keyInVariant" value="on">
+            <input type="checkbox" name="keyInVariant" class="peer sr-only" th:checked="${sheet.keyInVariant}">
+            <span class="switch"></span>
+            <span><b>Javob kalitini har bir variant oxiriga qo'shish</b>
+              <small>O'chiq bo'lsa ham, barcha variantlar kaliti alohida PDF'da yuklab olinadi</small></span>
+          </label>
+          <label class="switch-row">
+            <input type="hidden" name="_remember" value="on">
+            <input type="checkbox" name="remember" class="peer sr-only" checked>
+            <span class="switch"></span>
+            <span><b>Shu sozlamalarni eslab qolish</b><small>Keyingi safar maktab nomi, shablon va boshqalar o'zi to'ldiriladi</small></span>
+          </label>
+        </div>
+
+        <details class="mt-4">
+          <summary class="cursor-pointer text-sm font-semibold text-muted">Qo'shimcha sozlamalar</summary>
+          <label class="mt-3 block">
+            <span class="label">Seed (ixtiyoriy)</span>
+            <input type="text" class="input" name="seed" placeholder="Masalan: 20260128">
+            <span class="hint">Bir xil seed bilan aynan bir xil variantlar qayta yaratiladi.</span>
+          </label>
+        </details>
+      </div>
+
+      <button class="btn btn-primary btn-lg" type="submit" data-tour="generate" th:disabled="${planInfo.limitReached}"><i class="ti ti-sparkles"></i> Variantlarni yaratish</button>
     </div>
 
-    <button class="btn btn-primary btn-lg mt-6" type="submit" data-tour="generate" th:disabled="${planInfo.limitReached}"><i class="ti ti-sparkles"></i> Variantlarni yaratish</button>
+    <!-- Jonli ko'rinish -->
+    <aside class="card min-w-0 p-5 xl:sticky xl:top-6">
+      <div class="flex items-center justify-between gap-3">
+        <b class="text-base">Jonli ko'rinish</b>
+        <span class="flex items-center gap-1.5 text-xs font-bold" :class="loading ? 'text-muted' : 'text-ok'">
+          <i class="ti" :class="loading ? 'ti-loader-2 animate-spin' : 'ti-circle-check'"></i>
+          <span x-text="loading ? 'Yangilanmoqda…' : 'Avtomatik yangilanadi'">Avtomatik yangilanadi</span>
+        </span>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-1.5" x-show="labels.length > 1">
+        <template x-for="(l, i) in labels" :key="i">
+          <button type="button" class="sheet-tab" :class="page === i && 'is-active'" @click="goTo(i)" x-text="l"></button>
+        </template>
+      </div>
+      <div class="mt-3 rounded-2xl bg-surface-2 p-3 sm:p-4">
+        <div class="relative aspect-[210/297] w-full overflow-hidden rounded-sm bg-white shadow-[0_12px_30px_-10px_rgb(15_23_42/.45)]">
+          <img x-show="image" :src="image" alt="Varaq ko'rinishi" class="absolute inset-0 size-full object-contain transition-opacity"
+               :class="loading && 'opacity-60'">
+          <div x-show="!image && !error" class="absolute inset-0 grid place-items-center text-sm text-slate-400">
+            <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+          </div>
+          <div x-show="error" x-cloak class="absolute inset-0 grid place-items-center p-6 text-center text-sm text-red-600" x-text="error"></div>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-muted">
+        Namuna: 1-variant, <span x-text="pageCount">1</span> sahifa. Har variantda savollar tartibi boshqacha bo'ladi.
+      </p>
+    </aside>
+
+    <!-- Free: Pro shablon taklifi -->
+    <div th:unless="${planInfo.pro}" x-show="upsell" x-cloak x-transition.opacity
+         class="fixed inset-0 z-50 grid place-items-center bg-slate-900/55 p-4" @keydown.escape.window="upsell = false" @click.self="upsell = false">
+      <div class="w-full max-w-lg overflow-hidden rounded-3xl bg-surface shadow-2xl">
+        <div class="grid grid-cols-2 gap-3 bg-linear-to-br from-indigo-50 to-fuchsia-50 px-6 pt-6 dark:from-slate-800 dark:to-slate-900">
+          <img th:src="@{/generate/thumbnail/modern}" alt="" class="h-44 w-full rounded-t-lg object-cover object-top shadow-lg">
+          <img th:src="@{/generate/thumbnail/olympiad}" alt="" class="h-44 w-full rounded-t-lg object-cover object-top shadow-lg">
+        </div>
+        <div class="p-6">
+          <span class="pro-chip">PRO</span>
+          <h3 class="mt-2 text-xl font-extrabold">Bu imkoniyat Pro tarifda</h3>
+          <p class="mt-1.5 text-sm text-muted">"Zamonaviy" va "Olimpiada + javoblar varaqasi" shablonlari, maktab logosi, rang tanlash va
+            doirachali javoblar varaqasi Pro tarifda ochiladi. Klassik va Ixcham shablonlar Free tarifda bepul.</p>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            <li><i class="ti ti-check text-ok"></i> Barcha varaq shablonlari + logo</li>
+            <li><i class="ti ti-check text-ok"></i> Doirachali javoblar varaqasi</li>
+            <li><i class="ti ti-check text-ok"></i> Cheksiz generatsiya va onlayn imtihon</li>
+          </ul>
+          <div class="mt-5 flex gap-2.5">
+            <a th:href="@{/pricing}" class="btn btn-primary flex-1"><i class="ti ti-crown"></i> Pro'ga o'tish</a>
+            <button type="button" class="btn" @click="upsell = false">Keyinroq</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </form>
 
 </section>

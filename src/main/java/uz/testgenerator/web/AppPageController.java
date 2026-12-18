@@ -12,7 +12,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import uz.testgenerator.repo.GenerationRepository;
 import uz.testgenerator.repo.TestRepository;
 import uz.testgenerator.security.AppUserPrincipal;
+import uz.testgenerator.domain.SheetTemplate;
 import uz.testgenerator.service.GenerationService;
+import uz.testgenerator.service.SheetForm;
+import uz.testgenerator.service.SheetOptions;
+import uz.testgenerator.service.SheetSettingsService;
 import uz.testgenerator.service.OnboardingService;
 import uz.testgenerator.service.TemplateFileService;
 import uz.testgenerator.service.TestImportService;
@@ -37,12 +41,15 @@ public class AppPageController {
     private final TestImportService importService;
     private final GenerationService generationService;
     private final OnboardingService onboardingService;
+    private final SheetSettingsService sheetSettingsService;
 
     public AppPageController(TestRepository testRepository,
                              GenerationRepository generationRepository,
                              TestImportService importService,
                              GenerationService generationService,
-                             OnboardingService onboardingService) {
+                             OnboardingService onboardingService,
+                             SheetSettingsService sheetSettingsService) {
+        this.sheetSettingsService = sheetSettingsService;
         this.testRepository = testRepository;
         this.generationRepository = generationRepository;
         this.importService = importService;
@@ -145,6 +152,7 @@ public class AppPageController {
 
         model.addAttribute("tests", tests);
         model.addAttribute("selectedTestId", selectedTestId);
+        addSheetModel(me, model);
         return "generate";
     }
 
@@ -156,6 +164,7 @@ public class AppPageController {
                              @RequestParam(value = "shuffleQuestions", defaultValue = "false") boolean shuffleQuestions,
                              @RequestParam(value = "shuffleOptions", defaultValue = "false") boolean shuffleOptions,
                              @RequestParam(value = "seed", required = false) String seed,
+                             @ModelAttribute("sheet") SheetForm sheetForm,
                              RedirectAttributes ra) throws IOException {
 
         Long parsedSeed = null;
@@ -169,14 +178,27 @@ public class AppPageController {
 
         uz.testgenerator.domain.GenerationEntity gen;
         try {
+            SheetOptions sheet = sheetSettingsService.toOptions(me.getId(), sheetForm, false);
             gen = generationService.generate(me.getId(), testId, questionCount, variantCount,
-                shuffleQuestions, shuffleOptions, parsedSeed);
-        } catch (uz.testgenerator.service.PlanService.GenerationLimitException ex) {
+                shuffleQuestions, shuffleOptions, parsedSeed, sheet);
+            if (sheetForm.isRemember()) sheetSettingsService.save(me.getId(), sheet);
+        } catch (uz.testgenerator.service.PlanService.GenerationLimitException
+                 | SheetSettingsService.TemplateLockedException ex) {
             ra.addFlashAttribute("toastError", ex.getMessage());
             return "redirect:/generate";
         }
         ra.addFlashAttribute("toastSuccess", "Generatsiya tayyor: " + gen.getVariantCount() + " ta variant.");
         return "redirect:/generations/" + gen.getId();
+    }
+
+    private void addSheetModel(AppUserPrincipal me, Model model) {
+        var saved = sheetSettingsService.load(me.getId());
+        model.addAttribute("sheet", SheetForm.from(saved));
+        model.addAttribute("sheetHasLogo", saved.hasLogo());
+        model.addAttribute("sheetTemplates", SheetTemplate.values());
+        model.addAttribute("optionLayouts", SheetTemplate.OptionLayout.values());
+        model.addAttribute("fontSizes", SheetOptions.FONT_SIZES);
+        model.addAttribute("accentColors", SheetOptions.ACCENT_COLORS);
     }
 
     @GetMapping("/generations/{id}")
@@ -193,6 +215,7 @@ public class AppPageController {
         model.addAttribute("pageSubtitle", gen.getTest().getTitle());
         model.addAttribute("gen", gen);
         model.addAttribute("createdAt", DATE_TIME.format(gen.getCreatedAt()));
+        model.addAttribute("templateTitle", gen.getTemplate() == null ? "Klassik (eski)" : gen.getTemplate().getTitle());
         model.addAttribute("variants", variants);
         return "generation-details";
     }

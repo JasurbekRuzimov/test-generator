@@ -12,7 +12,25 @@
     <div class="card p-5"><div class="text-sm text-muted">Seed</div><div class="mt-1 truncate font-mono text-sm font-bold" th:text="${gen.seed}">-</div></div>
   </div>
 
-  <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5">
+    <div class="flex items-center gap-3">
+      <span class="icon-box"><i class="ti ti-layout-board"></i></span>
+      <div>
+        <div class="text-sm text-muted">Varaq shabloni</div>
+        <div class="font-bold" th:text="${templateTitle}">Klassik</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      <a class="btn" th:href="@{/generations/{id}/download/key(id=${gen.id})}">
+        <i class="ti ti-key"></i> Javoblar kaliti (PDF)
+      </a>
+      <a class="btn btn-primary" th:href="@{/generations/{id}/download/all(id=${gen.id})}">
+        <i class="ti ti-printer"></i> Barcha variantlar bitta PDF'da
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <div th:each="v : ${variants}" class="card flex flex-col p-5">
       <div class="flex items-center gap-3">
         <span class="icon-box"><i class="ti ti-file-type-pdf"></i></span>
