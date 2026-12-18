@@ -2,20 +2,34 @@ package uz.testgenerator.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import uz.testgenerator.security.AppUserPrincipal;
+import uz.testgenerator.service.OnboardingService;
+import uz.testgenerator.service.OnboardingService.OnboardingState;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** Barcha sahifalarga kerak bo'ladigan qiymatlar: joriy user, menyu holati, Google yoqilganmi. */
 @ControllerAdvice
 public class GlobalModelAdvice {
 
     private final boolean googleEnabled;
+    private final OnboardingService onboardingService;
+    private final Map<String, String> helpLinks = new LinkedHashMap<>();
 
-    public GlobalModelAdvice(ObjectProvider<ClientRegistrationRepository> clientRegistrations) {
+    public GlobalModelAdvice(ObjectProvider<ClientRegistrationRepository> clientRegistrations,
+                             OnboardingService onboardingService,
+                             @Value("${app.help.video-url:}") String videoUrl,
+                             @Value("${app.help.telegram-url:}") String telegramUrl) {
         this.googleEnabled = clientRegistrations.getIfAvailable() != null;
+        this.onboardingService = onboardingService;
+        if (!videoUrl.isBlank()) helpLinks.put("video", videoUrl);
+        if (!telegramUrl.isBlank()) helpLinks.put("telegram", telegramUrl);
     }
 
     @ModelAttribute("me")
@@ -31,5 +45,18 @@ public class GlobalModelAdvice {
     @ModelAttribute("googleEnabled")
     public boolean googleEnabled() {
         return googleEnabled;
+    }
+
+    /** Yangi foydalanuvchi yo'riqnomalari holati. Tizimga kirmaganlar uchun hammasi "ko'rilgan". */
+    @ModelAttribute("onboarding")
+    public OnboardingState onboarding(Authentication authentication) {
+        AppUserPrincipal me = me(authentication);
+        return me != null ? onboardingService.state(me.getId()) : OnboardingState.DONE;
+    }
+
+    /** "?" menyusidagi video va Telegram havolalari: sozlanmagan bo'lsa ko'rsatilmaydi. */
+    @ModelAttribute("helpLinks")
+    public Map<String, String> helpLinks() {
+        return helpLinks;
     }
 }

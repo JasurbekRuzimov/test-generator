@@ -28,3 +28,7 @@ app:
     password: ${APP_ADMIN_PASSWORD:admin123}
   storage:
     generated-dir: generated
+  help:
+    # "?" yordam menyusidagi havolalar. Bo'sh qoldirilsa, menyuda ko'rinmaydi.
+    video-url: ${APP_HELP_VIDEO_URL:}
+    telegram-url: ${APP_HELP_TELEGRAM_URL:}

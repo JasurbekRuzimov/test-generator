@@ -8,6 +8,51 @@
     <i class="ti ti-confetti text-lg"></i> Xush kelibsiz! Akkauntingiz yaratildi.
   </div>
 
+  <!-- Boshlash ro'yxati: birinchi test import qilingandan keyin, hammasi bajarilguncha -->
+  <div th:with="doneCount=${2 + (stats.generations > 0 ? 1 : 0) + (onboarding.pdfDownloaded ? 1 : 0)}"
+       th:if="${onboarding.show('checklist') and stats.tests > 0}" th:remove="tag">
+  <div th:if="${doneCount < 4}" x-data="dismissible('checklist')" x-show="open" x-transition.opacity.duration.300ms
+       class="card mb-6 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="icon-box"><i class="ti ti-rocket"></i></span>
+        <div>
+          <h2 class="text-lg font-extrabold">Boshlash ro'yxati</h2>
+          <p class="text-sm text-muted" th:text="|4 ta qadamdan ${doneCount} tasi bajarildi.|">4 ta qadamdan 2 tasi bajarildi.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="tour-bar mt-0 w-40 sm:w-56"><span th:style="|width:${doneCount * 25}%|"></span></div>
+        <b class="text-brand" th:text="|${doneCount * 25}%|">50%</b>
+        <button type="button" class="btn btn-sm" @click="dismiss()" aria-label="Yopish" title="Yopish"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+    <ul class="mt-3 grid gap-x-10 sm:grid-cols-2">
+      <li class="flex items-center gap-3 border-t border-line py-3 text-sm">
+        <span class="grid size-6 place-items-center rounded-full bg-ok text-white"><i class="ti ti-check"></i></span>
+        <span class="text-muted line-through">Akkaunt yaratish</span>
+      </li>
+      <li class="flex items-center gap-3 border-t border-line py-3 text-sm"
+          th:with="done=${stats.generations > 0}">
+        <span th:if="${done}" class="grid size-6 place-items-center rounded-full bg-ok text-white"><i class="ti ti-check"></i></span>
+        <span th:unless="${done}" class="size-6 rounded-full border-2 border-line"></span>
+        <span class="flex-1" th:classappend="${done} ? 'text-muted line-through'">Birinchi variantlarni yaratish</span>
+        <a th:unless="${done}" th:href="@{/generate}" class="btn btn-primary btn-sm">Yaratish <i class="ti ti-arrow-right"></i></a>
+      </li>
+      <li class="flex items-center gap-3 border-t border-line py-3 text-sm">
+        <span class="grid size-6 place-items-center rounded-full bg-ok text-white"><i class="ti ti-check"></i></span>
+        <span class="text-muted line-through">Birinchi testni import qilish</span>
+      </li>
+      <li class="flex items-center gap-3 border-t border-line py-3 text-sm"
+          th:with="done=${onboarding.pdfDownloaded}">
+        <span th:if="${done}" class="grid size-6 place-items-center rounded-full bg-ok text-white"><i class="ti ti-check"></i></span>
+        <span th:unless="${done}" class="size-6 rounded-full border-2 border-line"></span>
+        <span class="flex-1" th:classappend="${done} ? 'text-muted line-through'">PDF'ni yuklab olish</span>
+      </li>
+    </ul>
+  </div>
+  </div>
+
   <div class="grid gap-5 sm:grid-cols-3">
     <div class="card flex items-center gap-4 p-5">
       <span class="icon-box"><i class="ti ti-list-details"></i></span>
@@ -29,13 +74,14 @@
     <h2 class="mt-5 text-xl font-bold">Birinchi testingizni yarating</h2>
     <p class="mx-auto mt-2 max-w-lg text-muted">Savollarni shablon bo'yicha faylga yozing, import qiling, so'ng variantlar sonini tanlab PDF'larni yuklab oling. Testlaringizni faqat siz ko'rasiz.</p>
     <div class="mx-auto mt-8 grid max-w-2xl gap-4 text-left sm:grid-cols-3">
-      <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">1-qadam</div><div class="mt-1 text-sm">Namuna faylni yuklab oling</div></div>
+      <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">1-qadam</div><div class="mt-1 text-sm">Word yoki Excel shablonni yuklab oling</div></div>
       <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">2-qadam</div><div class="mt-1 text-sm">Savollaringizni yozib, import qiling</div></div>
       <div class="rounded-xl bg-surface-2 p-4"><div class="text-sm font-bold text-brand">3-qadam</div><div class="mt-1 text-sm">Variantlar yarating va PDF oling</div></div>
     </div>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <a th:href="@{/tests/import}" class="btn btn-primary"><i class="ti ti-file-import"></i> Test import qilish</a>
-      <a th:href="@{/files/namuna-shablon.txt}" download class="btn"><i class="ti ti-download"></i> Namuna fayl</a>
+      <a th:href="@{/files/shablon.docx}" class="btn"><i class="ti ti-download"></i> Word shablon</a>
+      <a th:href="@{/files/shablon.xlsx}" class="btn"><i class="ti ti-download"></i> Excel shablon</a>
     </div>
   </div>
 

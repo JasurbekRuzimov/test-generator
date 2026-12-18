@@ -23,7 +23,7 @@
       <a th:href="@{/tests}" class="nav-link" th:classappend="${currentPath == '/tests'} ? 'active'">
         <i class="ti ti-list-details"></i> Testlarim
       </a>
-      <a th:href="@{/tests/import}" class="nav-link" th:classappend="${currentPath == '/tests/import'} ? 'active'">
+      <a th:href="@{/tests/import}" class="nav-link" data-tour="nav-import" th:classappend="${currentPath == '/tests/import'} ? 'active'">
         <i class="ti ti-file-import"></i> Import
       </a>
       <a th:href="@{/generate}" class="nav-link"
@@ -88,7 +88,7 @@
           <p class="mt-1 text-muted" th:if="${pageSubtitle}" th:text="${pageSubtitle}"></p>
         </div>
         <div class="flex gap-2.5">
-          <a th:href="@{/tests/import}" class="btn"><i class="ti ti-file-import"></i> Import</a>
+          <a th:href="@{/tests/import}" class="btn" data-tour="header-import"><i class="ti ti-file-import"></i> Import</a>
           <a th:href="@{/generate}" class="btn btn-primary"><i class="ti ti-sparkles"></i> Yangi generatsiya</a>
         </div>
       </div>
@@ -99,5 +99,10 @@
     </main>
   </div>
 </div>
+
+<th:block th:if="${me != null}">
+  <div th:replace="~{onboarding :: help}"></div>
+  <th:block th:if="${!onboarding.tourDone}"><div th:replace="~{onboarding :: tour}"></div></th:block>
+</th:block>
 </body>
 </html>

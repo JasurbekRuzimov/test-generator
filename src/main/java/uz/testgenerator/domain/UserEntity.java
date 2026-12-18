@@ -44,6 +44,18 @@ public class UserEntity {
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** Birinchi kirishdagi tanishuv turi tugatilgan yoki o'tkazib yuborilgan. */
+    @Column(name = "onboarding_tour_done", nullable = false)
+    private boolean onboardingTourDone = false;
+
+    /** Yopilgan yo'riqnomalar kalitlari, vergul bilan ajratilgan. */
+    @Column(name = "dismissed_hints", nullable = false, length = 500)
+    private String dismissedHints = "";
+
+    /** Kamida bitta PDF yuklab olingan ("Boshlash ro'yxati" uchun). */
+    @Column(name = "pdf_downloaded", nullable = false)
+    private boolean pdfDownloaded = false;
+
     public UserEntity() {}
 
     public UserEntity(String username, String email, String fullName, String passwordHash, Role role, AuthProvider provider) {
@@ -69,4 +81,10 @@ public class UserEntity {
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Instant getCreatedAt() { return createdAt; }
     public boolean isAdmin() { return role == Role.ADMIN; }
+    public boolean isOnboardingTourDone() { return onboardingTourDone; }
+    public void setOnboardingTourDone(boolean onboardingTourDone) { this.onboardingTourDone = onboardingTourDone; }
+    public String getDismissedHints() { return dismissedHints; }
+    public void setDismissedHints(String dismissedHints) { this.dismissedHints = dismissedHints; }
+    public boolean isPdfDownloaded() { return pdfDownloaded; }
+    public void setPdfDownloaded(boolean pdfDownloaded) { this.pdfDownloaded = pdfDownloaded; }
 }

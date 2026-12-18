@@ -8,10 +8,12 @@
     <span class="mx-auto icon-box size-14 text-2xl"><i class="ti ti-file-off"></i></span>
     <h2 class="mt-4 text-lg font-bold">Avval test import qiling</h2>
     <p class="mt-1 text-muted">Generatsiya uchun kamida bitta test kerak.</p>
-    <a th:href="@{/tests/import}" class="btn btn-primary mt-6"><i class="ti ti-file-import"></i> Test import qilish</a>
+    <a th:href="@{/tests/import}" class="btn btn-primary mt-6" data-tour="generate"><i class="ti ti-file-import"></i> Test import qilish</a>
   </div>
 
-  <form th:unless="${#lists.isEmpty(tests)}" class="card max-w-3xl p-6" th:action="@{/generate}" method="post">
+  <form th:unless="${#lists.isEmpty(tests)}" class="card max-w-3xl p-6" th:action="@{/generate}" method="post"
+        th:with="showHints=${onboarding.tourDone and onboarding.show('generate-hints')}"
+        th:attr="x-data=${showHints} ? 'hints(\'generate-hints\', 2)' : null">
     <div class="grid gap-5 sm:grid-cols-2">
       <label class="sm:col-span-2">
         <span class="label">Test</span>
@@ -28,12 +30,26 @@
         <span class="hint">Testdagi savollardan ko'p bo'lsa, hammasi olinadi.</span>
       </label>
 
-      <label>
-        <span class="label">Variantlar soni</span>
-        <input type="number" class="input" name="variantCount" value="4" min="1" max="100" required>
-      </label>
+      <div class="relative">
+        <label class="block">
+          <span class="label">Variantlar soni</span>
+          <input type="number" class="input" name="variantCount" value="4" min="1" max="100" required>
+        </label>
+        <th:block th:if="${showHints}">
+          <span class="hint-beacon top-11 right-4" x-show="open && i === 0"></span>
+          <div x-show="open && i === 0" x-cloak
+               class="hint-bubble relative z-20 mt-3 xl:absolute xl:top-0 xl:left-full xl:mt-0 xl:ml-8 xl:w-72">
+            <b class="block">Variantlar soni</b>
+            Har bir partadagi talabaga alohida variant berish uchun odatda 4 ta yetarli.
+            <div class="mt-2.5 flex items-center justify-between font-bold">
+              <button type="button" class="text-xs opacity-70 hover:opacity-100" @click="dismiss()">Hammasini yashirish</button>
+              <button type="button" class="rounded-lg bg-brand px-3 py-1 text-on-brand" @click="next()">Keyingi</button>
+            </div>
+          </div>
+        </th:block>
+      </div>
 
-      <div class="space-y-3 sm:col-span-2">
+      <div class="relative space-y-3 sm:col-span-2">
         <label class="flex items-center gap-3">
           <input type="checkbox" name="shuffleQuestions" value="true" checked class="size-5 accent-[var(--color-brand)]">
           <span>Savollarni aralashtirish</span>
@@ -42,6 +58,15 @@
           <input type="checkbox" name="shuffleOptions" value="true" checked class="size-5 accent-[var(--color-brand)]">
           <span>Javob variantlarini aralashtirish</span>
         </label>
+        <div th:if="${showHints}" x-show="open && i === 1" x-cloak
+             class="hint-bubble relative z-20 sm:absolute sm:top-0 sm:left-80 sm:w-72">
+          <b class="block">Aralashtirish</b>
+          Yonidagi talabadan ko'chirib olmaslik uchun ikkalasini ham yoqilgan holda qoldiring.
+          <div class="mt-2.5 flex items-center justify-between font-bold">
+            <span class="text-xs opacity-70">2 / 2</span>
+            <button type="button" class="rounded-lg bg-brand px-3 py-1 text-on-brand" @click="next()">Tushunarli</button>
+          </div>
+        </div>
       </div>
 
       <details class="sm:col-span-2">
@@ -54,7 +79,7 @@
       </details>
     </div>
 
-    <button class="btn btn-primary btn-lg mt-6" type="submit"><i class="ti ti-sparkles"></i> Variantlarni yaratish</button>
+    <button class="btn btn-primary btn-lg mt-6" type="submit" data-tour="generate"><i class="ti ti-sparkles"></i> Variantlarni yaratish</button>
   </form>
 
 </section>

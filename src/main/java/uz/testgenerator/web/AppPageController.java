@@ -13,6 +13,8 @@ import uz.testgenerator.repo.GenerationRepository;
 import uz.testgenerator.repo.TestRepository;
 import uz.testgenerator.security.AppUserPrincipal;
 import uz.testgenerator.service.GenerationService;
+import uz.testgenerator.service.OnboardingService;
+import uz.testgenerator.service.TemplateFileService;
 import uz.testgenerator.service.TestImportService;
 
 import java.io.IOException;
@@ -28,19 +30,24 @@ public class AppPageController {
     private static final DateTimeFormatter DATE_TIME =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
 
+    private static final String IMPORT_SUBTITLE = "Word, Excel yoki TXT fayl yuklang";
+
     private final TestRepository testRepository;
     private final GenerationRepository generationRepository;
     private final TestImportService importService;
     private final GenerationService generationService;
+    private final OnboardingService onboardingService;
 
     public AppPageController(TestRepository testRepository,
                              GenerationRepository generationRepository,
                              TestImportService importService,
-                             GenerationService generationService) {
+                             GenerationService generationService,
+                             OnboardingService onboardingService) {
         this.testRepository = testRepository;
         this.generationRepository = generationRepository;
         this.importService = importService;
         this.generationService = generationService;
+        this.onboardingService = onboardingService;
     }
 
     @GetMapping("/dashboard")
@@ -82,10 +89,15 @@ public class AppPageController {
         return "tests";
     }
 
+    @ModelAttribute("templateSamples")
+    public java.util.List<TemplateFileService.Sample> templateSamples() {
+        return TemplateFileService.SAMPLES;
+    }
+
     @GetMapping("/tests/import")
     public String importTest(Model model) {
         model.addAttribute("pageTitle", "Test import qilish");
-        model.addAttribute("pageSubtitle", "TXT yoki Word (DOCX) fayl yuklang");
+        model.addAttribute("pageSubtitle", IMPORT_SUBTITLE);
         return "import-test";
     }
 
@@ -97,7 +109,7 @@ public class AppPageController {
                            RedirectAttributes ra) throws IOException {
 
         model.addAttribute("pageTitle", "Test import qilish");
-        model.addAttribute("pageSubtitle", "TXT yoki Word (DOCX) fayl yuklang");
+        model.addAttribute("pageSubtitle", IMPORT_SUBTITLE);
         model.addAttribute("title", title);
 
         if (file == null || file.isEmpty()) {
@@ -184,6 +196,7 @@ public class AppPageController {
                                                      @PathVariable Long genId,
                                                      @PathVariable int variantNo) {
         byte[] pdf = generationService.loadVariantPdf(genId, variantNo, me.getId());
+        onboardingService.markPdfDownloaded(me.getId());
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION,
