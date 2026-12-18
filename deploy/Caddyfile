@@ -1,0 +1,8 @@
+# HTTPS sertifikatini Caddy Let's Encrypt'dan o'zi oladi va yangilab turadi.
+{$DOMAIN}, www.{$DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 32MB
+	}
+	reverse_proxy app:8080
+}

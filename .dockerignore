@@ -1,0 +1,15 @@
+.git
+.idea
+*.iml
+target
+node_modules
+data
+storage
+generated
+*.log
+.env
+.env.*
+!.env.example
+Dockerfile
+docker-compose*.yml
+deploy
