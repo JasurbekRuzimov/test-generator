@@ -60,6 +60,10 @@ class SignUpAndOwnershipTest {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Bepul boshlash")));
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/register")).andExpect(status().isOk());
+        mvc.perform(get("/privacy")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Maxfiylik siyosati")));
+        mvc.perform(get("/terms")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Foydalanish shartlari")));
         mvc.perform(get("/dashboard")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
     }
 
