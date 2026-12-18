@@ -118,7 +118,7 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
 
-      <!-- Tailwind CSS: src/main/frontend/app.css -> target/classes/static/css/app.css -->
+      <!-- Tailwind CSS: src/main/frontend/app.css -> src/main/resources/static/css/app.css (fayl repo'da ham saqlanadi, IntelliJ'dan to'g'ridan-to'g'ri ishga tushirish uchun) -->
       <plugin>
         <groupId>com.github.eirslett</groupId>
         <artifactId>frontend-maven-plugin</artifactId>
