@@ -1,0 +1,59 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
+<body>
+<section>
+
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card p-5"><div class="text-sm text-muted">Jami foydalanuvchilar</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.users}">0</div></div>
+    <div class="card p-5"><div class="text-sm text-muted">Oxirgi 24 soatda</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.newToday}">0</div></div>
+    <div class="card p-5"><div class="text-sm text-muted">Jami testlar</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.tests}">0</div></div>
+    <div class="card p-5"><div class="text-sm text-muted">Jami generatsiyalar</div><div class="mt-1 text-2xl font-extrabold" th:text="${stats.generations}">0</div></div>
+  </div>
+
+  <div class="card mt-6 overflow-hidden" x-data="{ q: '' }">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
+      <h3 class="text-lg font-bold">Foydalanuvchilar ro'yxati</h3>
+      <input type="search" class="input w-64 py-2" placeholder="Qidirish..." x-model="q">
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Ism</th><th>Email / login</th><th>Kirish usuli</th><th>Testlar</th><th>Generatsiya</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}" th:attr="data-search=${#strings.toLowerCase(u.fullName + ' ' + u.login)}"
+            x-show="!q || $el.dataset.search.includes(q.toLowerCase())">
+          <td class="font-semibold">
+            <span th:text="${u.fullName}">Ali Valiyev</span>
+            <span th:if="${u.admin}" class="badge ml-1 bg-danger-soft text-danger">ADMIN</span>
+          </td>
+          <td class="text-muted" th:text="${u.login}">ali@example.com</td>
+          <td>
+            <span th:if="${u.provider == 'GOOGLE'}"><i class="ti ti-brand-google"></i> Google</span>
+            <span th:unless="${u.provider == 'GOOGLE'}"><i class="ti ti-mail"></i> Email</span>
+          </td>
+          <td th:text="${u.tests}">0</td>
+          <td th:text="${u.generations}">0</td>
+          <td class="text-muted" th:text="${u.createdAt}">2026-12-18</td>
+          <td>
+            <span th:if="${u.enabled}" class="badge bg-ok/15 text-ok">Faol</span>
+            <span th:unless="${u.enabled}" class="badge bg-surface-2 text-muted">Bloklangan</span>
+          </td>
+          <td class="text-right">
+            <th:block th:unless="${u.admin}">
+              <form th:if="${u.enabled}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post">
+                <button class="btn btn-sm btn-danger" type="submit">Bloklash</button>
+              </form>
+              <form th:unless="${u.enabled}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
+                <button class="btn btn-sm" type="submit">Faollashtirish</button>
+              </form>
+            </th:block>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

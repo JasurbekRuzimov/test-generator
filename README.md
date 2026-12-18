@@ -1,22 +1,51 @@
-# Test Generator (Spring Boot + Tabler UI)
+# Examaker: test generator (Spring Boot + Thymeleaf + Tailwind)
 
 ## Nima qiladi?
-- Admin login (Spring Security form login)
+- Ochiq ro'yxatdan o'tish: email + parol yoki **Google orqali kirish**
+- Har bir foydalanuvchi faqat o'z testlari va generatsiyalarini ko'radi
 - TXT/DOCX test import (Q/A/B/C/D/ANS shablon)
-- Savollarni va variantlarni random aralashtirib PDF yaratadi
-- Har bir PDF oxirida Answer Key (to'g'ri javoblar) chiqadi
-- Download tugmasi bilan PDF yuklab olinadi
+- Savollar va variantlarni aralashtirib PDF yaratadi, har bir PDF oxirida javoblar kaliti
+- Admin uchun "Foydalanuvchilar" sahifasi (bloklash / faollashtirish)
+- Yorug' va qorong'i rejim
 
-## Ishga tushirish (MVP — H2)
-1) Java 17 o'rnatilgan bo'lsin
-2) Terminalda:
+## Ishga tushirish
+Java 17+ kerak. Node.js o'rnatish shart emas: Maven build vaqtida o'zi yuklab oladi va Tailwind CSS'ni yig'adi.
+
+PostgreSQL bilan (standart):
+```bash
+mvn spring-boot:run
+```
+
+PostgreSQL'siz, H2 fayl bazasi bilan:
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=h2
+```
+
+Brauzer: http://localhost:8080 (bosh sahifa), http://localhost:8080/register
+
+Admin akkaunti ishga tushganda avtomatik yaratiladi: **admin / admin123**.
+Prod'da `APP_ADMIN_USERNAME` va `APP_ADMIN_PASSWORD` environment variable'lari bilan almashtiring.
+
+## Baza migratsiyalari (Flyway)
+Sxema `src/main/resources/db/migration` dagi migratsiyalar bilan boshqariladi.
+Avval `ddl-auto: update` bilan yaratilgan mavjud bazada `V1` o'tkazib yuboriladi (baseline), faqat yangi migratsiyalar qo'llanadi.
+Eski testlar avtomatik ravishda admin akkauntiga biriktiriladi.
+
+## Google orqali kirishni yoqish
+1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → **Create credentials → OAuth client ID → Web application**
+2. **Authorized redirect URI**: `https://<domen>/login/oauth2/code/google` (lokal uchun `http://localhost:8080/login/oauth2/code/google`)
+3. Ilovani shu environment variable'lar bilan ishga tushiring:
    ```bash
-   mvn spring-boot:run
+   export SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID=...
+   export SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET=...
    ```
-3) Brauzer:
-   - http://localhost:8080/login
-   - Login: **admin**
-   - Password: **admin123**
+Bu o'zgaruvchilar berilmasa, Google tugmasi ko'rinmaydi va qolgan hamma narsa ishlayveradi.
+
+## UI ustida ishlash
+- Sahifalar: `src/main/resources/templates` (Thymeleaf), interaktivlik uchun Alpine.js
+- Stillar: `src/main/frontend/app.css` (Tailwind CSS v4). Ranglar CSS o'zgaruvchilarida, qorong'i rejim `.dark` klassi bilan
+- Dev rejimida CSS'ni avtomatik qayta yig'ish uchun: `npm install && npm run watch:css`
+- Frontend build'ni o'tkazib yuborish: `mvn ... -DskipFrontend`
 
 ## Test import shabloni (TXT)
 ```
@@ -28,17 +57,7 @@ D) Variant D
 ANS: B
 ---
 ```
-
-## Misol
-`/samples/sample-questions.txt` ni import qilib ko'ring.
-
-## PostgreSQL ga o'tish (ixtiyoriy)
-1) PostgreSQL da baza yarating: `test_generator`
-2) `src/main/resources/application-postgres.yml` dagi username/password ni moslang
-3) Run:
-   ```bash
-   mvn spring-boot:run -Dspring-boot.run.profiles=postgres
-   ```
+Namuna fayl: `samples/example.txt` (ilovada: `/files/namuna-shablon.txt`).
 
 ## Fayllar qayerga saqlanadi?
 - PDF'lar: `./storage/gen-<id>/variant-<n>.pdf`

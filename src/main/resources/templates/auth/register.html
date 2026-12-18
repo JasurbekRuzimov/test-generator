@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Ro'yxatdan o'tish · Examaker</title>
+  <meta name="description" content="Examaker'da bepul akkaunt oching va test variantlarini bir necha soniyada yarating."/>
+  <th:block th:replace="~{fragments :: assets}"/>
+</head>
+<body>
+<div class="grid min-h-screen lg:grid-cols-2">
+  <div th:replace="~{auth/_panel :: panel}"></div>
+
+  <div class="relative flex items-center justify-center px-6 py-12">
+    <div class="absolute top-6 right-6"><button th:replace="~{fragments :: themeToggle}"></button></div>
+    <div class="w-full max-w-md">
+      <div class="mb-8 lg:hidden"><a th:replace="~{fragments :: logo}"></a></div>
+      <h1 class="text-3xl font-extrabold">Akkaunt yarating</h1>
+      <p class="mt-2 mb-7 text-muted">Bepul, karta talab qilinmaydi</p>
+
+      <th:block th:replace="~{auth/_panel :: social(label='Google orqali ro\'yxatdan o\'tish')}"/>
+
+      <form th:action="@{/register}" th:object="${form}" method="post" novalidate x-data="{ show: false }">
+        <label class="mb-4 block">
+          <span class="label">To'liq ism</span>
+          <input type="text" class="input" th:field="*{fullName}" th:errorclass="input-error"
+                 placeholder="Ali Valiyev" autocomplete="name" required>
+          <span class="field-error block" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+        </label>
+        <label class="mb-4 block">
+          <span class="label">Email</span>
+          <input type="email" class="input" th:field="*{email}" th:errorclass="input-error"
+                 placeholder="ali@example.com" autocomplete="email" required>
+          <span class="field-error block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </label>
+        <label class="mb-6 block">
+          <span class="label">Parol</span>
+          <span class="relative block">
+            <input :type="show ? 'text' : 'password'" type="password" class="input pr-12" th:field="*{password}"
+                   th:errorclass="input-error" placeholder="Kamida 8 belgi" autocomplete="new-password" required>
+            <button type="button" class="absolute inset-y-0 right-0 px-4 text-muted" @click="show = !show" aria-label="Parolni ko'rsatish">
+              <i class="ti" :class="show ? 'ti-eye-off' : 'ti-eye'"></i>
+            </button>
+          </span>
+          <span class="field-error block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </label>
+        <button type="submit" class="btn btn-primary w-full py-3.5">Akkaunt yaratish</button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-muted">
+        Akkauntingiz bormi? <a th:href="@{/login}" class="font-bold text-brand">Kirish</a>
+      </p>
+      <p class="mt-3 text-center text-xs text-muted">Davom etib, foydalanish shartlariga rozilik bildirasiz.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

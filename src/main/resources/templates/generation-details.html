@@ -1,104 +1,44 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
 <body>
+<section>
 
-<div th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
-  <section>
+  <div class="grid gap-5 sm:grid-cols-4">
+    <div class="card p-5"><div class="text-sm text-muted">Holat</div>
+      <span class="badge mt-2 bg-brand-soft text-brand" th:text="${gen.status == 'DONE'} ? 'TAYYOR' : ${gen.status}">TAYYOR</span></div>
+    <div class="card p-5"><div class="text-sm text-muted">Savollar</div><div class="mt-1 text-2xl font-extrabold" th:text="${gen.questionCount}">0</div></div>
+    <div class="card p-5"><div class="text-sm text-muted">Variantlar</div><div class="mt-1 text-2xl font-extrabold" th:text="${gen.variantCount}">0</div></div>
+    <div class="card p-5"><div class="text-sm text-muted">Seed</div><div class="mt-1 truncate font-mono text-sm font-bold" th:text="${gen.seed}">-</div></div>
+  </div>
 
-    <div class="row row-deck row-cards">
-
-      <!-- Summary -->
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title" th:text="${pageTitle}">Generation</h3>
-            <div class="card-actions">
-              <a class="btn btn-outline-secondary" th:href="@{/generate}">
-                <i class="ti ti-refresh me-1"></i> Yana generatsiya
-              </a>
-<!--              <a class="btn btn-primary" th:if="${gen.zipReady}" th:href="@{/generations/{id}/download-zip(id=${gen.id})}">-->
-<!--                <i class="ti ti-download me-1"></i> Download ZIP-->
-<!--              </a>-->
-            </div>
-          </div>
-
-          <div class="card-body">
-            <div class="row g-2">
-              <div class="col-md-3">
-                <div class="text-secondary">Status</div>
-                <span class="badge"
-                      th:text="${gen.status}"
-                      th:classappend="${gen.status=='DONE'} ? ' bg-green text-white' : ' bg-yellow text-white'">DONE</span>
-              </div>
-
-              <div class="col-md-3">
-                <div class="text-secondary">Seed</div>
-                <div class="fw-bold" th:text="${gen.seed}">-</div>
-              </div>
-
-              <div class="col-md-3">
-                <div class="text-secondary">Savollar</div>
-                <div class="fw-bold" th:text="${gen.questionCount}">0</div>
-              </div>
-
-              <div class="col-md-3">
-                <div class="text-secondary">Variantlar</div>
-                <div class="fw-bold" th:text="${gen.variantCount}">0</div>
-              </div>
-            </div>
-          </div>
-
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div th:each="v : ${variants}" class="card flex flex-col p-5">
+      <div class="flex items-center gap-3">
+        <span class="icon-box"><i class="ti ti-file-type-pdf"></i></span>
+        <div>
+          <div class="font-bold" th:text="'Variant ' + ${v.no}">Variant 1</div>
+          <div class="text-xs text-muted" th:text="${gen.questionCount} + ' ta savol'">25 ta savol</div>
         </div>
       </div>
-
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Variantlar</h3>
-          </div>
-
-          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-              <thead>
-              <tr>
-                <th style="width: 120px;">Variant</th>
-                <th style="width: 140px;">PDF</th>
-                <th>Answer Key</th>
-              </tr>
-              </thead>
-
-              <tbody>
-              <tr th:each="v : ${variants}">
-                <td>
-                  <span class="badge bg-azure text-white" th:text="'Variant ' + ${v.no}">Variant 1</span>
-                </td>
-
-                <td>
-                  <a class="btn btn-sm btn-outline-primary"
-                     th:href="@{/generations/{genId}/download/{variantNo}(genId=${gen.id}, variantNo=${v.no})}">
-                    <i class="ti ti-file-type-pdf me-1"></i> PDF
-                  </a>
-                </td>
-
-                <td>
-                  <code th:text="${v.answerKey}">1-A, 2-B, 3-C</code>
-                </td>
-              </tr>
-
-              <tr th:if="${#lists.isEmpty(variants)}">
-                <td colspan="3" class="text-secondary">Variant topilmadi.</td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-
-        </div>
-      </div>
-
+      <details class="mt-4 text-sm">
+        <summary class="cursor-pointer font-semibold text-muted">Javoblar kaliti</summary>
+        <p class="mt-2 rounded-lg bg-surface-2 p-3 font-mono text-xs leading-relaxed" th:text="${v.answerKey}">1-A, 2-B</p>
+      </details>
+      <a class="btn btn-primary btn-sm mt-4"
+         th:href="@{/generations/{genId}/download/{variantNo}(genId=${gen.id}, variantNo=${v.no})}">
+        <i class="ti ti-download"></i> PDF yuklab olish
+      </a>
     </div>
+  </div>
 
-  </section>
-</div>
+  <p th:if="${#lists.isEmpty(variants)}" class="card p-6 text-muted">Variant topilmadi.</p>
 
+  <div class="mt-6 text-sm text-muted">
+    Yaratilgan: <span th:text="${createdAt}"></span> ·
+    <a th:href="@{/generate}" class="font-semibold text-brand">Yana generatsiya qilish</a>
+  </div>
+
+</section>
 </body>
 </html>

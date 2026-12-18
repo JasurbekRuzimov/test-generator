@@ -6,7 +6,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import uz.testgenerator.security.AppUserPrincipal;
 import uz.testgenerator.service.GenerationService;
 
 import java.nio.file.Path;
@@ -23,8 +25,9 @@ public class FileDownloadController {
 
     @GetMapping("/{variantId}/download")
     @ResponseBody
-    public ResponseEntity<Resource> download(@PathVariable Long genId, @PathVariable Long variantId) {
-        Path path = generationService.getVariantFile(genId, variantId);
+    public ResponseEntity<Resource> download(@PathVariable Long genId, @PathVariable Long variantId,
+                                             @AuthenticationPrincipal AppUserPrincipal me) {
+        Path path = generationService.getVariantFile(genId, variantId, me.getId());
         Resource resource = new FileSystemResource(path);
 
         String filename = path.getFileName().toString();

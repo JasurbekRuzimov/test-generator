@@ -7,6 +7,7 @@ import uz.testgenerator.domain.OptionEntity;
 import uz.testgenerator.domain.QuestionEntity;
 import uz.testgenerator.domain.TestEntity;
 import uz.testgenerator.repo.TestRepository;
+import uz.testgenerator.repo.UserRepository;
 
 import java.io.IOException;
 
@@ -15,10 +16,12 @@ public class TestImportService {
 
     private final TestFileParser parser;
     private final TestRepository testRepository;
+    private final UserRepository userRepository;
 
-    public TestImportService(TestFileParser parser, TestRepository testRepository) {
+    public TestImportService(TestFileParser parser, TestRepository testRepository, UserRepository userRepository) {
         this.parser = parser;
         this.testRepository = testRepository;
+        this.userRepository = userRepository;
     }
 
     public TestFileParser.ParsedTest preview(MultipartFile file) throws IOException {
@@ -26,7 +29,7 @@ public class TestImportService {
     }
 
     @Transactional
-    public TestEntity importAndSave(String title, MultipartFile file) throws IOException {
+    public TestEntity importAndSave(String title, MultipartFile file, Long ownerId) throws IOException {
         var parsed = parser.parse(file);
         if (!parsed.errors().isEmpty()) {
             throw new IllegalArgumentException("Importda xatolar bor: " + String.join("; ", parsed.errors()));
@@ -35,7 +38,9 @@ public class TestImportService {
             throw new IllegalArgumentException("Savollar topilmadi.");
         }
 
-        TestEntity test = new TestEntity(title == null || title.isBlank() ? "Untitled Test" : title.trim());
+        TestEntity test = new TestEntity(
+            title == null || title.isBlank() ? "Untitled Test" : title.trim(),
+            userRepository.getReferenceById(ownerId));
         for (var pq : parsed.questions()) {
             QuestionEntity q = new QuestionEntity(pq.text(), pq.correctIndex());
             for (int i = 0; i < pq.options().size(); i++) {

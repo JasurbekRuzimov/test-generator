@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* Thymeleaf shablonlaridagi klasslarni skanerlaydi */
+@source "../resources/templates";
+
+/* Qorong'i rejim: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Ranglar CSS o'zgaruvchilari orqali beriladi: yorug' rejim (A uslub, binafsha)
+ * va qorong'i rejim (B uslub, moviy-yashil) bir xil klasslardan foydalanadi.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f3f9;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e5e7eb;
+  --color-brand: #4f46e5;
+  --color-brand-2: #a855f7;
+  --color-brand-soft: #eef2ff;
+  --color-on-brand: #ffffff;
+  --color-ok: #16a34a;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+
+  --shadow-soft: 0 10px 30px -12px rgb(15 23 42 / 0.18);
+}
+
+@layer base {
+  .dark {
+    --color-bg: #0b1020;
+    --color-surface: #121a31;
+    --color-surface-2: #182241;
+    --color-ink: #e8ecf8;
+    --color-muted: #93a0bf;
+    --color-line: #24304f;
+    --color-brand: #22d3ee;
+    --color-brand-2: #a3e635;
+    --color-brand-soft: rgb(34 211 238 / 0.12);
+    --color-on-brand: #06121f;
+    --color-ok: #a3e635;
+    --color-danger: #f87171;
+    --color-danger-soft: rgb(248 113 113 / 0.12);
+    --shadow-soft: 0 20px 40px -20px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+
+  html {
+    @apply bg-bg text-ink antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-5 py-2.5
+      font-semibold text-ink transition hover:-translate-y-px hover:shadow-soft disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-0 bg-linear-to-br from-brand to-brand-2 text-on-brand shadow-soft;
+  }
+  .btn-danger {
+    @apply border-danger/40 text-danger;
+  }
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-sm;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-soft;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand;
+  }
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-bold;
+  }
+
+  .icon-box {
+    @apply grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-xl text-brand;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-ink outline-none transition
+      placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15;
+  }
+  .input-error {
+    @apply border-danger focus:border-danger focus:ring-danger/15;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-danger;
+  }
+  .hint {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .text-gradient {
+    @apply bg-linear-to-br from-brand to-brand-2 bg-clip-text text-transparent;
+  }
+
+  .alert {
+    @apply rounded-xl border px-4 py-3 text-sm;
+  }
+  .alert-success {
+    @apply border-ok/30 bg-ok/10 text-ok;
+  }
+  .alert-error {
+    @apply border-danger/30 bg-danger-soft text-danger;
+  }
+  .alert-info {
+    @apply border-brand/30 bg-brand-soft text-brand;
+  }
+
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table thead tr {
+    @apply bg-surface-2 text-left text-xs uppercase tracking-wider text-muted;
+  }
+  .table th {
+    @apply whitespace-nowrap px-6 py-3 font-semibold;
+  }
+  .table td {
+    @apply whitespace-nowrap border-t border-line px-6 py-4;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 font-medium text-muted transition hover:bg-surface-2 hover:text-ink;
+  }
+  .nav-link.active {
+    @apply bg-brand-soft font-semibold text-brand;
+  }
+  .nav-link i {
+    @apply text-xl;
+  }
+}

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Examaker: test variantlarini bir necha soniyada yarating</title>
+  <meta name="description" content="O'qituvchilar uchun onlayn test generator: savollarni TXT yoki Word fayldan yuklang, aralashtirilgan variantlar va javoblar kaliti bilan PDF oling. Bepul."/>
+  <meta name="keywords" content="test generator, test yaratish, test variantlari, o'qituvchilar uchun, PDF test, javoblar kaliti, onlayn imtihon"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Examaker: test variantlarini bir necha soniyada yarating"/>
+  <meta property="og:description" content="Savollarni yuklang, Examaker ularni aralashtirib, javoblar kaliti bilan chop etishga tayyor PDF qilib beradi."/>
+  <th:block th:replace="~{fragments :: assets}"/>
+</head>
+<body>
+
+<div class="bg-[radial-gradient(1200px_500px_at_70%_-10%,var(--color-brand-soft),transparent_60%)]">
+  <!-- Navigatsiya -->
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5" x-data="{ open: false }">
+    <a th:replace="~{fragments :: logo}"></a>
+    <nav class="hidden gap-8 font-medium text-muted md:flex">
+      <a href="#imkoniyatlar" class="hover:text-ink">Imkoniyatlar</a>
+      <a href="#qanday" class="hover:text-ink">Qanday ishlaydi</a>
+      <a href="#tariflar" class="hover:text-ink">Tariflar</a>
+    </nav>
+    <div class="flex items-center gap-2.5">
+      <button th:replace="~{fragments :: themeToggle}"></button>
+      <th:block th:if="${me == null}">
+        <a th:href="@{/login}" class="btn hidden sm:inline-flex">Kirish</a>
+        <a th:href="@{/register}" class="btn btn-primary">Bepul boshlash</a>
+      </th:block>
+      <a th:if="${me != null}" th:href="@{/dashboard}" class="btn btn-primary">Kabinetga o'tish <i class="ti ti-arrow-right"></i></a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="mx-auto grid max-w-6xl items-center gap-14 px-6 pt-12 pb-24 lg:grid-cols-2">
+    <div>
+      <span class="chip"><i class="ti ti-sparkles"></i> O'qituvchilar uchun</span>
+      <h1 class="mt-6 text-4xl font-extrabold leading-[1.1] sm:text-6xl">
+        Test variantlarini <span class="text-gradient">bir necha soniyada</span> yarating
+      </h1>
+      <p class="mt-6 max-w-xl text-lg text-muted">
+        Savollarni yuklang. Examaker ularni aralashtirib, javoblar kaliti bilan chop etishga tayyor PDF'lar qilib beradi.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a th:href="@{${me == null} ? '/register' : '/dashboard'}" class="btn btn-primary btn-lg">Bepul boshlash <i class="ti ti-arrow-right"></i></a>
+        <a href="#qanday" class="btn btn-lg"><i class="ti ti-player-play"></i> Qanday ishlaydi</a>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-5 text-sm text-muted">
+        <span><i class="ti ti-check text-ok"></i> Karta talab qilinmaydi</span>
+        <span><i class="ti ti-check text-ok"></i> Google orqali kirish</span>
+      </div>
+    </div>
+
+    <!-- Ilova ko'rinishi -->
+    <div class="card -rotate-1 overflow-hidden" aria-hidden="true">
+      <div class="flex gap-1.5 border-b border-line px-5 py-3.5">
+        <span class="size-3 rounded-full bg-red-400"></span><span class="size-3 rounded-full bg-amber-400"></span><span class="size-3 rounded-full bg-emerald-400"></span>
+      </div>
+      <div class="p-6">
+        <div class="flex items-center justify-between">
+          <div><div class="text-xs text-muted">Generatsiya #24</div><div class="text-lg font-bold">Java Core, 1-kurs</div></div>
+          <span class="badge bg-brand-soft text-brand">TAYYOR</span>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div th:each="i : ${#numbers.sequence(1, 4)}" class="rounded-xl border border-line bg-surface-2 p-3.5 text-center">
+            <i class="ti ti-file-type-pdf text-3xl text-brand"></i>
+            <div class="mt-1 font-bold" th:text="'Variant ' + ${i}">Variant 1</div>
+            <div class="text-xs text-muted">25 savol</div>
+          </div>
+        </div>
+        <div class="mt-4 rounded-xl bg-surface-2 p-3.5 text-sm"><b>Javoblar kaliti:</b> <span class="text-muted">1-B 2-D 3-A 4-C 5-A 6-B 7-D ...</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Qanday ishlaydi -->
+<section id="qanday" class="mx-auto max-w-6xl scroll-mt-10 px-6 py-16">
+  <div class="mb-12 text-center">
+    <span class="chip">Qanday ishlaydi</span>
+    <h2 class="mt-4 text-4xl font-bold">3 qadamda tayyor</h2>
+  </div>
+  <div class="card grid gap-10 p-10 md:grid-cols-3">
+    <div>
+      <div class="grid size-12 place-items-center rounded-full bg-linear-to-br from-brand to-brand-2 text-xl font-extrabold text-on-brand">1</div>
+      <h3 class="mt-4 text-xl font-bold">Ro'yxatdan o'ting</h3>
+      <p class="mt-1 text-muted">Email yoki Google orqali, 10 soniyada.</p>
+    </div>
+    <div>
+      <div class="grid size-12 place-items-center rounded-full bg-linear-to-br from-brand to-brand-2 text-xl font-extrabold text-on-brand">2</div>
+      <h3 class="mt-4 text-xl font-bold">Testni yuklang</h3>
+      <p class="mt-1 text-muted">Namuna fayl bo'yicha savollarni yozing va import qiling.</p>
+    </div>
+    <div>
+      <div class="grid size-12 place-items-center rounded-full bg-linear-to-br from-brand to-brand-2 text-xl font-extrabold text-on-brand">3</div>
+      <h3 class="mt-4 text-xl font-bold">PDF'ni oling</h3>
+      <p class="mt-1 text-muted">Variantlar sonini tanlang va yuklab oling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Imkoniyatlar -->
+<section id="imkoniyatlar" class="mx-auto max-w-6xl scroll-mt-10 px-6 py-16">
+  <div class="mb-12 text-center">
+    <span class="chip">Imkoniyatlar</span>
+    <h2 class="mt-4 text-4xl font-bold">Test tayyorlash uchun hammasi bir joyda</h2>
+  </div>
+  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <div class="card p-7"><span class="icon-box"><i class="ti ti-file-import"></i></span>
+      <h3 class="mt-5 text-lg font-bold">TXT va Word import</h3>
+      <p class="mt-2 text-muted">Savollarni tayyor shablon bo'yicha yuklang, xatolar darhol ko'rsatiladi.</p></div>
+    <div class="card p-7"><span class="icon-box"><i class="ti ti-arrows-shuffle"></i></span>
+      <h3 class="mt-5 text-lg font-bold">Istalgancha variant</h3>
+      <p class="mt-2 text-muted">Savollar va javoblar har bir variantda aralashtiriladi.</p></div>
+    <div class="card p-7"><span class="icon-box"><i class="ti ti-file-type-pdf"></i></span>
+      <h3 class="mt-5 text-lg font-bold">Chop etishga tayyor PDF</h3>
+      <p class="mt-2 text-muted">Har bir variant alohida PDF, oxirida javoblar kaliti.</p></div>
+    <div class="card p-7"><div class="flex items-start justify-between"><span class="icon-box"><i class="ti ti-device-laptop"></i></span><span class="chip">PRO · tez kunda</span></div>
+      <h3 class="mt-5 text-lg font-bold">Onlayn imtihon</h3>
+      <p class="mt-2 text-muted">Talabalar login qilmasdan, 6 xonali kod va ismi bilan qo'shiladi.</p></div>
+    <div class="card p-7"><div class="flex items-start justify-between"><span class="icon-box"><i class="ti ti-shield-lock"></i></span><span class="chip">PRO · tez kunda</span></div>
+      <h3 class="mt-5 text-lg font-bold">Anti-cheating</h3>
+      <p class="mt-2 text-muted">Test to'liq ekranda o'tadi, oynadan chiqish qayd etiladi.</p></div>
+    <div class="card p-7"><div class="flex items-start justify-between"><span class="icon-box"><i class="ti ti-chart-bar"></i></span><span class="chip">PRO · tez kunda</span></div>
+      <h3 class="mt-5 text-lg font-bold">Natijalar va reyting</h3>
+      <p class="mt-2 text-muted">Jonli reyting, savollar bo'yicha tahlil, Excel'ga eksport.</p></div>
+  </div>
+</section>
+
+<!-- Tariflar -->
+<section id="tariflar" class="mx-auto max-w-6xl scroll-mt-10 px-6 py-16">
+  <div class="mb-12 text-center">
+    <span class="chip">Tariflar</span>
+    <h2 class="mt-4 text-4xl font-bold">Oddiy va tushunarli</h2>
+  </div>
+  <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+    <div class="card flex flex-col p-9">
+      <div class="text-lg font-bold">Free</div>
+      <div class="mt-3"><span class="text-5xl font-extrabold tracking-tight">0 so'm</span></div>
+      <ul class="mt-6 mb-8 flex-1 space-y-3">
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> TXT / Word import</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Aralashtirilgan variantlar</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> PDF va javoblar kaliti</li>
+        <li class="flex gap-2.5 text-muted"><i class="ti ti-x text-xl"></i> Onlayn imtihon</li>
+      </ul>
+      <a th:href="@{${me == null} ? '/register' : '/dashboard'}" class="btn w-full">Bepul boshlash</a>
+    </div>
+    <div class="card relative flex flex-col border-2 border-brand p-9">
+      <span class="chip absolute -top-3.5 left-9 bg-linear-to-br from-brand to-brand-2 text-on-brand">Tez kunda</span>
+      <div class="text-lg font-bold">Pro</div>
+      <div class="mt-3"><span class="text-5xl font-extrabold tracking-tight">Tez orada</span></div>
+      <ul class="mt-6 mb-8 flex-1 space-y-3">
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Free'dagi hamma narsa</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Onlayn imtihon (6 xonali kod)</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Anti-cheating, to'liq ekran</li>
+        <li class="flex gap-2.5"><i class="ti ti-check text-xl text-ok"></i> Reyting, tahlil, Excel eksport</li>
+      </ul>
+      <span class="btn btn-primary w-full cursor-default opacity-70">Tez kunda</span>
+    </div>
+  </div>
+</section>
+
+<!-- Chaqiriq -->
+<section class="mx-auto max-w-6xl px-6 pt-8 pb-20">
+  <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-linear-to-br from-brand to-brand-2 p-10 text-on-brand sm:p-14 md:flex-row md:items-center">
+    <div>
+      <h2 class="text-3xl font-bold sm:text-4xl">Birinchi testingizni bugun yarating</h2>
+      <p class="mt-2 text-lg opacity-85">Ro'yxatdan o'tish bepul va 10 soniya oladi.</p>
+    </div>
+    <a th:href="@{${me == null} ? '/register' : '/dashboard'}" class="btn btn-lg border-0 bg-on-brand text-brand">Bepul boshlash <i class="ti ti-arrow-right"></i></a>
+  </div>
+</section>
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 py-7 text-sm text-muted">
+    <span>© <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> Examaker</span>
+    <span class="flex gap-6"><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#tariflar">Tariflar</a><a th:href="@{/login}">Kirish</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
