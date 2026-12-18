@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import uz.testgenerator.service.NotFoundException;
+import uz.testgenerator.service.PlanService;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -22,6 +23,11 @@ public class GlobalExceptionHandler {
         model.addAttribute("status", 404);
         model.addAttribute("message", ex instanceof NotFoundException ? ex.getMessage() : "Sahifa topilmadi.");
         return "error";
+    }
+
+    @ExceptionHandler(PlanService.ProRequiredException.class)
+    public String handleProRequired(PlanService.ProRequiredException ex) {
+        return "redirect:/exams";
     }
 
     @ExceptionHandler(ResponseStatusException.class)

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title th:text="${state.examTitle} + ' · Examaker'">Imtihon · Examaker</title>
+  <meta name="robots" content="noindex"/>
+  <th:block th:replace="~{fragments :: assets}"/>
+</head>
+<body class="min-h-screen select-none"
+      th:attr="data-base=@{/play/{t}(t=${token})},data-initial=${stateJson}"
+      x-data="examPlay($el.dataset.base, JSON.parse($el.dataset.initial))">
+
+<!-- Yuqori panel -->
+<header class="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+  <div class="mx-auto flex max-w-5xl items-center gap-4 px-5 py-3">
+    <span class="grid size-9 place-items-center rounded-xl bg-linear-to-br from-brand to-brand-2 text-lg text-on-brand"><i class="ti ti-file-certificate"></i></span>
+    <div class="min-w-0 flex-1">
+      <div class="truncate font-extrabold" x-text="s.examTitle"></div>
+      <div class="truncate text-xs text-muted" x-text="s.name"></div>
+    </div>
+    <template x-if="s.examStatus === 'LIVE' && !s.finished">
+      <div class="flex items-center gap-3">
+        <span class="badge" :class="s.violations ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-muted'" title="Ogohlantirishlar">
+          <i class="ti ti-alert-triangle"></i> <span x-text="`${s.violations}/${s.maxViolations}`"></span>
+        </span>
+        <span class="rounded-xl px-3 py-1.5 font-mono text-xl font-extrabold"
+              :class="s.remainingSeconds < 60 ? 'bg-danger-soft text-danger animate-pulse' : 'bg-brand-soft text-brand'" x-text="clock"></span>
+      </div>
+    </template>
+  </div>
+</header>
+
+<main class="mx-auto max-w-5xl px-5 py-8">
+
+  <!-- Kutish zali -->
+  <section x-show="s.examStatus === 'LOBBY' && !s.finished" class="grid place-items-center py-10 text-center">
+    <div class="relative grid size-28 place-items-center">
+      <span class="absolute inset-0 animate-ping rounded-full bg-brand/20"></span>
+      <span class="relative grid size-24 place-items-center rounded-full bg-linear-to-br from-brand to-brand-2 text-4xl text-on-brand"><i class="ti ti-hourglass"></i></span>
+    </div>
+    <h1 class="mt-8 text-3xl font-extrabold">Salom, <span x-text="s.name"></span>!</h1>
+    <p class="mt-2 max-w-md text-muted">Siz imtihonga qo'shildingiz. O'qituvchi boshlashini kuting, sahifa o'zi yangilanadi.</p>
+    <div class="card mt-8 max-w-md p-5 text-left">
+      <div class="font-bold">Qoidalar</div>
+      <ul class="mt-2 space-y-2 text-sm text-muted">
+        <li class="flex gap-2"><i class="ti ti-maximize text-brand"></i> Test to'liq ekranda o'tadi.</li>
+        <li class="flex gap-2"><i class="ti ti-alert-triangle text-brand"></i> To'liq ekrandan chiqish yoki boshqa oynaga o'tish <b x-text="s.maxViolations"></b> marta bo'lsa, test avtomatik yakunlanadi.</li>
+        <li class="flex gap-2"><i class="ti ti-copy-off text-brand"></i> Nusxa olish va qo'yish o'chirilgan.</li>
+        <li class="flex gap-2"><i class="ti ti-clock text-brand"></i> Javoblar darhol saqlanadi, vaqt tugaganda test o'zi yopiladi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Boshlash (to'liq ekran uchun foydalanuvchi bosishi kerak) -->
+  <section x-show="s.examStatus === 'LIVE' && !s.finished && !started" x-cloak class="grid place-items-center py-14 text-center">
+    <span class="grid size-20 place-items-center rounded-2xl bg-brand-soft text-4xl text-brand"><i class="ti ti-player-play"></i></span>
+    <h1 class="mt-6 text-3xl font-extrabold">Imtihon boshlandi!</h1>
+    <p class="mt-2 text-muted"><span x-text="s.questionCount"></span> ta savol · vaqt: <b x-text="clock"></b></p>
+    <button type="button" class="btn btn-primary btn-lg mt-8" @click="begin()">
+      <i class="ti ti-maximize"></i> <span x-text="fullscreenSupported ? 'To\'liq ekranda boshlash' : 'Boshlash'"></span>
+    </button>
+  </section>
+
+  <!-- Savollar -->
+  <section x-show="started && !s.finished && s.examStatus === 'LIVE' && q" x-cloak class="grid gap-6 lg:grid-cols-[1fr_15rem]">
+    <div>
+      <div class="flex items-center justify-between text-sm text-muted">
+        <span x-text="`${current + 1}-savol / ${questions.length}`"></span>
+        <span x-text="`${s.answered} ta javob berildi`"></span>
+      </div>
+      <div class="tour-bar mt-2"><span :style="`width:${questions.length ? (s.answered / questions.length * 100) : 0}%`"></span></div>
+
+      <template x-if="q">
+        <div class="card mt-5 p-6 sm:p-8">
+          <h2 class="text-xl font-bold leading-relaxed sm:text-2xl" x-text="q.text"></h2>
+          <div class="mt-6 grid gap-3">
+            <template x-for="(o, i) in q.options" :key="i">
+              <button type="button" @click="choose(i)"
+                      class="flex items-center gap-4 rounded-2xl border-2 p-4 text-left transition hover:border-brand"
+                      :class="q.selected === i ? 'border-brand bg-brand-soft' : 'border-line bg-surface'">
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl font-extrabold"
+                      :class="q.selected === i ? 'bg-linear-to-br from-brand to-brand-2 text-on-brand' : 'bg-surface-2 text-muted'"
+                      x-text="'ABCD'[i]"></span>
+                <span class="text-lg" x-text="o"></span>
+              </button>
+            </template>
+          </div>
+          <div class="mt-7 flex items-center justify-between gap-3">
+            <button type="button" class="btn" @click="go(current - 1)" :disabled="current === 0"><i class="ti ti-arrow-left"></i> Oldingi</button>
+            <button type="button" class="btn btn-primary" x-show="current < questions.length - 1" @click="go(current + 1)">Keyingi <i class="ti ti-arrow-right"></i></button>
+            <button type="button" class="btn btn-primary" x-show="current === questions.length - 1" @click="confirmFinish = true"><i class="ti ti-check"></i> Yakunlash</button>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <aside class="card h-fit p-5">
+      <div class="text-sm font-bold">Savollar</div>
+      <div class="mt-3 grid grid-cols-5 gap-2">
+        <template x-for="(item, i) in questions" :key="item.id">
+          <button type="button" @click="go(i)" class="aspect-square rounded-lg text-sm font-bold transition"
+                  :class="i === current ? 'ring-2 ring-brand ' + (item.selected !== null ? 'bg-brand text-on-brand' : 'bg-surface-2') : (item.selected !== null ? 'bg-brand-soft text-brand' : 'bg-surface-2 text-muted')"
+                  x-text="i + 1"></button>
+        </template>
+      </div>
+      <button type="button" class="btn btn-danger mt-5 w-full" @click="confirmFinish = true"><i class="ti ti-flag"></i> Testni yakunlash</button>
+    </aside>
+  </section>
+
+  <!-- Natija -->
+  <section x-show="s.finished" x-cloak class="grid place-items-center py-10 text-center">
+    <span class="grid size-24 place-items-center rounded-full text-5xl"
+          :class="s.finishReason === 'VIOLATIONS' ? 'bg-danger-soft text-danger' : 'bg-ok/15 text-ok'">
+      <i class="ti" :class="s.finishReason === 'VIOLATIONS' ? 'ti-shield-x' : 'ti-trophy'"></i>
+    </span>
+    <h1 class="mt-6 text-3xl font-extrabold" x-text="s.finishReason === 'VIOLATIONS' ? 'Test yakunlandi' : 'Rahmat!'"></h1>
+    <p class="mt-2 max-w-lg text-muted" x-text="reasonText"></p>
+    <div class="mt-8 grid w-full max-w-md grid-cols-2 gap-4">
+      <div class="card p-5"><div class="text-sm text-muted">To'g'ri javoblar</div><div class="text-4xl font-extrabold" x-text="`${s.correct ?? 0}/${s.questionCount}`"></div></div>
+      <div class="card p-5"><div class="text-sm text-muted">O'rningiz</div>
+        <div class="text-4xl font-extrabold" x-show="s.rank" x-text="`${s.rank}/${s.participants}`"></div>
+        <div class="mt-2 text-sm text-muted" x-show="!s.rank">Imtihon tugagach chiqadi</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Ogohlantirish: to'liq ekrandan chiqildi -->
+<div x-show="warning && started && !s.finished" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-slate-900/80 p-5 backdrop-blur">
+  <div class="card w-full max-w-md p-7 text-center">
+    <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-danger-soft text-3xl text-danger"><i class="ti ti-alert-triangle"></i></span>
+    <h2 class="mt-4 text-2xl font-extrabold" x-text="`Ogohlantirish ${s.violations}/${s.maxViolations}`"></h2>
+    <p class="mt-2 text-muted">Siz to'liq ekrandan chiqdingiz yoki boshqa oynaga o'tdingiz. Bu o'qituvchiga ko'rinadi.
+      <b x-text="s.maxViolations - s.violations"></b> marta qolsa, test avtomatik yakunlanadi.</p>
+    <button type="button" class="btn btn-primary btn-lg mt-6 w-full" @click="enterFullscreen()"><i class="ti ti-maximize"></i> Testga qaytish</button>
+  </div>
+</div>
+
+<!-- Yakunlashni tasdiqlash -->
+<div x-show="confirmFinish && !s.finished" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-5">
+  <div class="card w-full max-w-sm p-6 text-center" @click.outside="confirmFinish = false">
+    <h2 class="text-xl font-extrabold">Testni yakunlaysizmi?</h2>
+    <p class="mt-2 text-muted" x-show="unanswered > 0"><b x-text="unanswered"></b> ta savolga javob bermadingiz.</p>
+    <p class="mt-2 text-muted" x-show="unanswered === 0">Hamma savollarga javob berdingiz.</p>
+    <div class="mt-6 flex gap-3">
+      <button type="button" class="btn flex-1" @click="confirmFinish = false">Qaytish</button>
+      <button type="button" class="btn btn-primary flex-1" @click="submit()">Yakunlash</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

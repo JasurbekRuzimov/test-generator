@@ -7,6 +7,8 @@
 - Yangi foydalanuvchi uchun tanishuv turi (o'tkazib yuborsa bo'ladi), import yo'riqnomasi, maslahatlar va "Boshlash ro'yxati"
 - "?" yordam tugmasi: turni qayta boshlash, shablonlar, video va Telegram havolalari (`APP_HELP_VIDEO_URL`, `APP_HELP_TELEGRAM_URL`)
 - Savollar va variantlarni aralashtirib PDF yaratadi, har bir PDF oxirida javoblar kaliti
+- **Onlayn imtihon (Pro):** o'qituvchi imtihon ochadi va 6 xonali bir martalik kod beradi. Talabalar `/join` sahifasida faqat kod va ism bilan qo'shiladi (300 tagacha, `APP_EXAM_MAX_PARTICIPANTS`). Har talabaga savollar va variantlar aralashtiriladi, vaqt chegarasi, jonli reyting, savollar tahlili va Excel eksport
+- **Anti-cheating:** test to'liq ekranda; to'liq ekrandan chiqish yoki boshqa oynaga o'tish 3 marta bo'lsa (`APP_EXAM_MAX_VIOLATIONS`), test avtomatik yakunlanadi va o'qituvchiga ko'rinadi. Nusxa olish/qo'yish va o'ng tugma bloklanadi
 - Admin uchun "Foydalanuvchilar" sahifasi (bloklash / faollashtirish)
 - Yorug' va qorong'i rejim
 

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Imtihonga kirish · Examaker</title>
+  <meta name="description" content="O'qituvchi bergan 6 xonali kod va ismingiz bilan onlayn imtihonga qo'shiling."/>
+  <th:block th:replace="~{fragments :: assets}"/>
+</head>
+<body class="min-h-screen bg-linear-to-br from-brand to-brand-2">
+<div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-10">
+  <span class="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-white/10"></span>
+  <span class="pointer-events-none absolute -right-20 -bottom-28 size-80 rounded-full bg-white/10"></span>
+
+  <a th:href="@{/}" class="relative mb-8 flex items-center gap-2.5 text-xl font-extrabold text-on-brand">
+    <span class="grid size-10 place-items-center rounded-xl bg-white/20 text-xl"><i class="ti ti-file-certificate"></i></span>
+    Examaker
+  </a>
+
+  <form th:action="@{/join}" method="post" class="card relative w-full max-w-md p-7 sm:p-8"
+        x-data="{ code: '', name: '' }" x-init="code = $refs.code.value; name = $refs.name.value">
+    <h1 class="text-2xl font-extrabold">Imtihonga kirish</h1>
+    <p class="mt-1 text-muted">O'qituvchi aytgan kodni va ismingizni kiriting. Ro'yxatdan o'tish shart emas.</p>
+
+    <div th:if="${error}" class="alert alert-error mt-5" th:text="${error}">Kod topilmadi</div>
+
+    <label class="mt-6 block">
+      <span class="label">Imtihon kodi</span>
+      <input name="code" x-ref="code" th:value="${code}" x-model="code" inputmode="numeric" autocomplete="off"
+             maxlength="6" pattern="\d{6}" placeholder="000000" required autofocus
+             @input="code = code.replace(/\D/g, '').slice(0, 6)"
+             class="input text-center font-mono text-4xl font-extrabold tracking-[0.4em]">
+    </label>
+    <label class="mt-4 block">
+      <span class="label">Ism va familiya</span>
+      <input name="name" x-ref="name" th:value="${name}" x-model="name" class="input" maxlength="100"
+             placeholder="Masalan: Aziz Toshev" autocomplete="name" required>
+    </label>
+    <button type="submit" class="btn btn-primary btn-lg mt-6 w-full" :disabled="code.length !== 6 || name.trim().length < 2">
+      Qo'shilish <i class="ti ti-arrow-right"></i>
+    </button>
+
+    <ul class="mt-6 space-y-2 text-sm text-muted">
+      <li class="flex gap-2"><i class="ti ti-maximize text-brand"></i> Test to'liq ekranda o'tadi.</li>
+      <li class="flex gap-2"><i class="ti ti-alert-triangle text-brand"></i> To'liq ekrandan chiqsangiz yoki boshqa oynaga o'tsangiz, o'qituvchiga ko'rinadi.</li>
+    </ul>
+  </form>
+</div>
+</body>
+</html>

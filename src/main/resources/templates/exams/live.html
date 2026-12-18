@@ -1,0 +1,156 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
+<body>
+<section th:attr="data-initial=${viewJson},data-url=@{/exams/{id}/live(id=${exam.id})},data-max=${exam.maxViolations}"
+         x-data="examLive($el.dataset.url, JSON.parse($el.dataset.initial), +$el.dataset.max)">
+
+  <!-- Avtomatik yakunlangan talaba haqida xabar -->
+  <div class="fixed top-5 right-5 z-50 w-96 max-w-[calc(100vw-2.5rem)] space-y-3">
+    <template x-for="t in toasts" :key="t.id">
+      <div class="hint-bubble flex gap-3 bg-danger text-white">
+        <i class="ti ti-alert-triangle text-2xl"></i>
+        <div><b class="block" x-text="t.name"></b>Testi avtomatik yakunlandi: <span th:text="${exam.maxViolations}">3</span> marta to'liq ekrandan chiqdi yoki oynani almashtirdi.</div>
+      </div>
+    </template>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <!-- Kod -->
+    <div class="relative overflow-hidden rounded-2xl bg-linear-to-br from-brand to-brand-2 p-7 text-on-brand shadow-soft lg:col-span-2">
+      <span class="absolute -top-20 -right-16 size-64 rounded-full bg-white/10"></span>
+      <div class="relative flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <div class="text-sm font-semibold uppercase tracking-widest opacity-80">Imtihon kodi</div>
+          <div class="mt-1 font-mono text-6xl font-extrabold tracking-[0.18em] sm:text-7xl"
+               th:text="${exam.code}">482915</div>
+          <div class="mt-3 text-sm opacity-90">
+            Talabalar <b th:text="${joinUrl}">examaker.uz/join</b> sahifasini ochib, kod va ismini kiritadi
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm opacity-80">Qo'shilganlar</div>
+          <div class="text-5xl font-extrabold" x-text="v.joined" th:text="${view.joined}">0</div>
+          <div class="text-sm opacity-80" x-show="v.status !== 'LOBBY'" x-text="`${v.finished} tasi tugatdi`"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Holat va boshqaruv -->
+    <div class="card flex flex-col justify-between p-6">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-muted">Holat</span>
+          <span x-show="v.status === 'LOBBY'" class="badge bg-brand-soft text-brand">KUTISH ZALI</span>
+          <span x-show="v.status === 'LIVE'" x-cloak class="badge bg-ok/15 text-ok"><i class="ti ti-point-filled animate-pulse"></i> JONLI</span>
+          <span x-show="v.status === 'FINISHED'" x-cloak class="badge bg-surface-2 text-muted">TUGAGAN</span>
+        </div>
+        <div x-show="v.status === 'LIVE'" x-cloak class="mt-3">
+          <div class="text-sm text-muted">Qolgan vaqt</div>
+          <div class="font-mono text-5xl font-extrabold" :class="v.remainingSeconds < 60 && 'text-danger'" x-text="clock">00:00</div>
+        </div>
+        <p x-show="v.status === 'LOBBY'" class="mt-3 text-sm text-muted">Hamma talabalar qo'shilgach, "Boshlash" ni bosing. Vaqt shundan keyin hisoblanadi.</p>
+        <p x-show="v.status === 'FINISHED'" x-cloak class="mt-3 text-sm text-muted">Kod yopildi. Natijalar saqlandi va shu sahifada turadi.</p>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-2.5">
+        <form th:if="${exam.status.name() == 'LOBBY'}" th:action="@{/exams/{id}/start(id=${exam.id})}" method="post" class="flex-1">
+          <button class="btn btn-primary w-full" type="submit" :disabled="v.joined === 0"><i class="ti ti-player-play"></i> Boshlash</button>
+        </form>
+        <form th:unless="${exam.status.name() == 'FINISHED'}" th:action="@{/exams/{id}/finish(id=${exam.id})}" method="post"
+              onsubmit="return confirm('Imtihonni yakunlaysizmi? Hamma talabalarning testi yopiladi.')">
+          <button class="btn btn-danger" type="submit"><i class="ti ti-player-stop"></i> Yakunlash</button>
+        </form>
+        <a class="btn" th:href="@{/exams/{id}/results.xlsx(id=${exam.id})}"><i class="ti ti-file-spreadsheet"></i> Excel</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kutish zali -->
+  <div x-show="v.status === 'LOBBY'" class="card mt-6 p-6">
+    <h3 class="text-lg font-extrabold">Kutish zali</h3>
+    <p class="text-sm text-muted">Talabalar qo'shilishi bilan shu yerda paydo bo'ladi.</p>
+    <div class="mt-5 flex flex-wrap gap-2.5">
+      <template x-for="r in v.ranking" :key="r.id">
+        <span class="chip px-4 py-2 text-sm" style="animation: hint-in .35s ease both"><i class="ti ti-user"></i> <span x-text="r.name"></span></span>
+      </template>
+      <span x-show="v.ranking.length === 0" class="text-muted">Hali hech kim qo'shilmadi...</span>
+    </div>
+  </div>
+
+  <!-- Natijalar -->
+  <div x-show="v.status !== 'LOBBY'" x-cloak class="mt-6 grid gap-6 xl:grid-cols-3">
+    <div class="card overflow-hidden xl:col-span-2">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-5">
+        <div class="flex gap-1 rounded-xl bg-surface-2 p-1">
+          <button type="button" class="rounded-lg px-4 py-1.5 text-sm font-semibold" :class="tab === 'ranking' ? 'bg-surface shadow-soft' : 'text-muted'" @click="tab = 'ranking'">Reyting</button>
+          <button type="button" class="rounded-lg px-4 py-1.5 text-sm font-semibold" :class="tab === 'questions' ? 'bg-surface shadow-soft' : 'text-muted'" @click="tab = 'questions'">Savollar tahlili</button>
+        </div>
+        <span class="text-sm text-muted" x-show="v.status === 'LIVE'">Har 3 soniyada yangilanadi</span>
+      </div>
+
+      <div x-show="tab === 'ranking'" class="mt-4 overflow-x-auto">
+        <table class="table">
+          <thead><tr><th>O'rin</th><th>Talaba</th><th>Jarayon</th><th>To'g'ri</th><th>Ogohlantirish</th></tr></thead>
+          <tbody>
+          <template x-for="r in v.ranking" :key="r.id">
+            <tr :class="r.finishReason === 'VIOLATIONS' && 'bg-danger-soft'">
+              <td><span class="grid size-8 place-items-center rounded-full text-sm font-extrabold" :class="medal(r.rank)" x-text="r.rank"></span></td>
+              <td>
+                <div class="font-semibold" x-text="r.name"></div>
+                <div class="text-xs" :class="r.finishReason === 'VIOLATIONS' ? 'font-bold text-danger' : 'text-muted'" x-text="reason(r)"></div>
+              </td>
+              <td class="min-w-40">
+                <div class="tour-bar mt-0"><span :style="`width:${r.total ? r.answered / r.total * 100 : 0}%`"></span></div>
+                <div class="mt-1 text-xs text-muted" x-text="`${r.answered} / ${r.total} javob`"></div>
+              </td>
+              <td><b x-text="r.correct"></b> <span class="text-muted" x-text="`(${r.percent}%)`"></span></td>
+              <td>
+                <span class="badge" :class="r.violations === 0 ? 'bg-surface-2 text-muted' : 'bg-danger-soft text-danger'"
+                      x-text="`${r.violations} / ${max}`"></span>
+              </td>
+            </tr>
+          </template>
+          </tbody>
+        </table>
+      </div>
+
+      <div x-show="tab === 'questions'" class="space-y-4 p-6">
+        <p class="text-sm text-muted">Eng ko'p xato qilingan savollar tepada.</p>
+        <template x-for="q in v.questions" :key="q.questionId">
+          <div class="rounded-xl border border-line p-4">
+            <div class="flex items-start justify-between gap-4">
+              <div class="font-semibold"><span class="text-muted" x-text="`${q.no}.`"></span> <span x-text="q.text"></span></div>
+              <b class="shrink-0 text-lg" :class="q.percent < 50 ? 'text-danger' : 'text-ok'" x-text="`${q.percent}%`"></b>
+            </div>
+            <div class="tour-bar"><span :style="`width:${q.percent}%`"></span></div>
+            <div class="mt-2 flex flex-wrap gap-3 text-xs text-muted">
+              <span x-text="`${q.correct} / ${q.answered} to'g'ri`"></span>
+              <template x-for="(c, i) in q.optionCounts" :key="i">
+                <span :class="'ABCD'[i] === q.correctOption && 'font-bold text-ok'" x-text="`${'ABCD'[i]}: ${c}`"></span>
+              </template>
+            </div>
+          </div>
+        </template>
+        <p x-show="v.questions.length === 0" class="text-muted">Hali javoblar yo'q.</p>
+      </div>
+    </div>
+
+    <div class="card p-6">
+      <h3 class="flex items-center gap-2 text-lg font-extrabold"><i class="ti ti-shield-exclamation text-danger"></i> Anti-cheating</h3>
+      <p class="text-sm text-muted">To'liq ekrandan chiqish va oynani almashtirishlar.</p>
+      <ul class="mt-4 max-h-[32rem] space-y-2.5 overflow-y-auto">
+        <template x-for="a in v.alerts" :key="a.at + a.participantId + a.type">
+          <li class="flex items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
+            <i class="ti mt-0.5" :class="a.type === 'FULLSCREEN_EXIT' ? 'ti-arrows-minimize text-danger' : 'ti-app-window text-danger'"></i>
+            <div class="flex-1"><b x-text="a.name"></b> <span x-text="eventText(a)"></span></div>
+            <span class="font-mono text-xs text-muted" x-text="a.at"></span>
+          </li>
+        </template>
+        <li x-show="v.alerts.length === 0" class="text-sm text-muted">Hozircha qoidabuzarlik yo'q.</li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

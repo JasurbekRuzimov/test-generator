@@ -1,0 +1,112 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{::section}, pageTitle=${pageTitle}, pageSubtitle=${pageSubtitle})}">
+<body>
+<section>
+
+  <!-- Free tarif: Pro taklifi -->
+  <div th:unless="${pro}" class="card overflow-hidden">
+    <div class="grid gap-8 p-8 lg:grid-cols-2 lg:p-10">
+      <div>
+        <span class="chip"><i class="ti ti-crown"></i> Pro tarif</span>
+        <h2 class="mt-4 text-3xl font-extrabold">Talabalardan onlayn imtihon oling</h2>
+        <p class="mt-3 text-muted">Talabalar ro'yxatdan o'tmaydi: siz aytgan 6 xonali kodni va ismini kiritadi, xolos. Natijalar va reyting jonli chiqadi va saqlanib qoladi.</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex gap-3"><i class="ti ti-circle-check-filled text-xl text-ok"></i> 6 xonali bir martalik kod, <span th:text="${maxParticipants}">300</span> tagacha talaba</li>
+          <li class="flex gap-3"><i class="ti ti-circle-check-filled text-xl text-ok"></i> Har bir talabaga savollar va variantlar aralashtiriladi</li>
+          <li class="flex gap-3"><i class="ti ti-circle-check-filled text-xl text-ok"></i> To'liq ekran: <span th:text="${maxViolations}">3</span> marta chiqsa, test avtomatik yakunlanadi</li>
+          <li class="flex gap-3"><i class="ti ti-circle-check-filled text-xl text-ok"></i> Jonli reyting, savollar tahlili va Excel'ga eksport</li>
+        </ul>
+        <a th:href="@{/pricing}" class="btn btn-primary btn-lg mt-8"><i class="ti ti-crown"></i> Pro tarifga o'tish</a>
+      </div>
+      <div class="grid place-items-center rounded-2xl bg-linear-to-br from-brand to-brand-2 p-8 text-on-brand">
+        <div class="text-center">
+          <div class="text-sm font-semibold uppercase tracking-widest opacity-80">Imtihon kodi</div>
+          <div class="mt-2 font-mono text-6xl font-extrabold tracking-[0.2em]">482 915</div>
+          <div class="mt-4 text-sm opacity-80">Talabalar <b>/join</b> sahifasida shu kodni kiritadi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${pro}" class="grid gap-6 xl:grid-cols-5">
+    <form class="card p-6 xl:col-span-2" th:action="@{/exams}" method="post">
+      <h2 class="text-lg font-extrabold">Yangi imtihon</h2>
+      <p class="text-sm text-muted">Kod darhol beriladi. Talabalar qo'shilgach, "Boshlash"ni bosasiz.</p>
+
+      <div th:if="${#lists.isEmpty(tests)}" class="mt-5 rounded-xl bg-surface-2 p-5 text-center">
+        <p class="text-muted">Avval test import qiling.</p>
+        <a th:href="@{/tests/import}" class="btn btn-primary mt-4"><i class="ti ti-file-import"></i> Test import qilish</a>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(tests)}" class="mt-5 space-y-4"
+           x-data="{ total: 0 }" x-init="total = +$refs.test.selectedOptions[0].dataset.count">
+        <label class="block">
+          <span class="label">Test</span>
+          <select class="input" name="testId" x-ref="test" required @change="total = +$event.target.selectedOptions[0].dataset.count">
+            <option th:each="t : ${tests}" th:value="${t.id}" th:attr="data-count=${t.questionCount}"
+                    th:text="${t.title} + ' (' + ${t.questionCount} + ' ta savol)'">Java</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="label">Imtihon nomi <span class="font-normal text-muted">(ixtiyoriy)</span></span>
+          <input class="input" name="title" placeholder="Masalan: 2-guruh, oraliq nazorat" maxlength="200">
+        </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="label">Savollar soni</span>
+            <input type="number" class="input" name="questionCount" value="20" min="1" :max="total" required>
+            <span class="hint" x-text="`Testda ${total} ta savol bor`"></span>
+          </label>
+          <label class="block">
+            <span class="label">Vaqt (daqiqa)</span>
+            <input type="number" class="input" name="durationMinutes" value="30" min="1" max="300" required>
+          </label>
+        </div>
+        <label class="flex items-center gap-3">
+          <input type="checkbox" name="shuffleQuestions" value="true" checked class="size-5 accent-[var(--color-brand)]">
+          <span>Har talabaga savollarni aralashtirish</span>
+        </label>
+        <label class="flex items-center gap-3">
+          <input type="checkbox" name="shuffleOptions" value="true" checked class="size-5 accent-[var(--color-brand)]">
+          <span>Javob variantlarini aralashtirish</span>
+        </label>
+        <div class="alert alert-info flex gap-2">
+          <i class="ti ti-shield-lock text-lg"></i>
+          <span>Test to'liq ekranda o'tadi. Talaba <b th:text="${maxViolations}">3</b> marta to'liq ekrandan chiqsa yoki boshqa oynaga o'tsa, testi avtomatik yakunlanadi va sizga ko'rinadi.</span>
+        </div>
+        <button class="btn btn-primary btn-lg w-full" type="submit"><i class="ti ti-player-play"></i> Imtihon ochish</button>
+      </div>
+    </form>
+
+    <div class="card overflow-hidden xl:col-span-3">
+      <div class="px-6 py-5">
+        <h2 class="text-lg font-extrabold">Imtihonlar tarixi</h2>
+        <p class="text-sm text-muted">Hamma natijalar saqlanadi.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead><tr><th>Imtihon</th><th>Kod</th><th>Talabalar</th><th>Holat</th><th>Sana</th><th></th></tr></thead>
+          <tbody>
+          <tr th:each="e : ${exams}">
+            <td><div class="font-semibold" th:text="${e.title}">Oraliq</div><div class="text-xs text-muted" th:text="${e.testTitle}">Java</div></td>
+            <td class="font-mono font-bold" th:text="${e.code}">123456</td>
+            <td th:text="${e.participants}">0</td>
+            <td>
+              <span th:if="${e.status == 'LOBBY'}" class="badge bg-brand-soft text-brand">KUTILMOQDA</span>
+              <span th:if="${e.status == 'LIVE'}" class="badge bg-ok/15 text-ok">JONLI</span>
+              <span th:if="${e.status == 'FINISHED'}" class="badge bg-surface-2 text-muted">TUGAGAN</span>
+            </td>
+            <td class="text-muted" th:text="${e.createdAt}">2026-12-18</td>
+            <td class="text-right"><a class="btn btn-sm" th:href="@{/exams/{id}(id=${e.id})}"><i class="ti ti-eye"></i> Ochish</a></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(exams)}"><td colspan="6" class="text-muted">Hali imtihon yo'q.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>
